@@ -73,10 +73,10 @@ _data_input read_toml_file(std::filesystem::path & input_dir, std::filesystem::p
         status = get_toml_array((*tbl_chp), "ini_vals", data.initial.ini_vals);
         status = get_toml_array((*tbl_chp), "ini_vars", data.initial.ini_vars);
         data.initial.gauss_amp  = (*tbl_chp)["gauss_amp"].value_or(double(0.0));   // amplitude of the gaussian hump at the boundary
-        data.initial.gauss_mu   = (*tbl_chp)["gauss_mu"].value_or(double(-INFINITY));
+        data.initial.gauss_mu   = (*tbl_chp)["gauss_mu"].value_or(double(0.0));
         data.initial.gauss_mu_x = (*tbl_chp)["gauss_mu_x"].value_or(double(0.0));
         data.initial.gauss_mu_y = (*tbl_chp)["gauss_mu_y"].value_or(double(0.0));
-        data.initial.gauss_sigma = (*tbl_chp)["gauss_sigma"].value_or(double(-INFINITY));
+        data.initial.gauss_sigma = (*tbl_chp)["gauss_sigma"].value_or(double(1.0));
         data.initial.gauss_sigma_x = (*tbl_chp)["gauss_sigma_x"].value_or(double(1.0));
         data.initial.gauss_sigma_y = (*tbl_chp)["gauss_sigma_y"].value_or(double(1.0));
     }

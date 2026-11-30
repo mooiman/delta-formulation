@@ -17,7 +17,7 @@ plotcoordinate 'x coordinate'
 addtoplot
 
 openfile '.\102x6\output\wave_2d_map.nc'
-selectfield 'sea_water_velocity'
+selectfield 'Velocity magnitude'
 hselectiontype '(M,N) point/path'
 editmn '11:7:711'
 colour [ 0 0 1 ]
@@ -26,7 +26,7 @@ plotcoordinate 'x coordinate'
 quickview
 
 openfile '.\202x6\output\wave_2d_map.nc'
-selectfield 'sea_water_velocity'
+selectfield 'Velocity magnitude'
 hselectiontype '(M,N) point/path'
 editmn '11:7:1411'
 colour [ 1 0 0 ]
