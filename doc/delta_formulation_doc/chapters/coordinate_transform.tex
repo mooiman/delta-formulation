@@ -25,7 +25,7 @@ Following the chain rule and assuming time-independent grids, we can express the
  \label{1ordertransy}
 	\pdiff{}{y} &= \pdiff{\xi}{y}\pdiff{}{\xi}+\pdiff{\eta}{y}\pdiff{}{\eta},
 \end{align}
-in matrix-vector notation these equations reads:
+in matrix-vector notation these equations read:
 \begin{align}
     \begin{pmatrix} \pdiff{}{x} \\ \pdiff{}{y} \end{pmatrix}
     =
@@ -39,7 +39,7 @@ in matrix-vector notation these equations reads:
     \label{eq:grid_transformation}
 \end{align}
 %
-where the transformation coefficients $\pdiff{\xi}{x}$, $\pdiff{\eta}{x}$, $\pdiff{\xi}{y}$, $\pdiff{\eta}{y}$ are unknown and but can be determined by the grid definitions.
+where the transformation coefficients $\pdiff{\xi}{x}$, $\pdiff{\eta}{x}$, $\pdiff{\xi}{y}$, $\pdiff{\eta}{y}$ are unknown and can be determined by the grid definitions.
 
 The goal is to express the transformation coefficients of \autoref{eq:grid_transformation} in terms of its inverted derivatives (grid definitions).
 The inverse transformation reads:
@@ -861,7 +861,7 @@ The linear functions in the first derivatives yields:
 and will be used for the discretization of these viscosity terms.
 
 %--------------------------------------------------------------------------------
- \subsubsection*{Cartesian grid}
+ \subsubsection{Cartesian grid}
 On a cartesian grid ($y_\xi = x_\eta = 0$) these viscous terms reduces for the $q$-momentum equation (i.e.\ \autoref{eq:xi_greens_viscous_term_coord}), to:
 %
 \begin{align}
@@ -964,11 +964,11 @@ and for the $r$-momentum equation it yields:
 \end{align}
 with $\vecn = (\nxi, \neta)^T$ the outward normal vector.
 %--------------------------------------------------------------------------------
-\subsection{Discretization in time}
+\subsubsection{Discretization in time for main terms of the viscosity}
 The discretization in time for the main terms is given and need to performed for each quadrature point at the eight faces of the control volume:
 %
 \begin{align}
-    &\pdiff{q}{\xi} - \frac{q}{h}\pdiff{h}{\xi} \approx
+    &h \pdiff{(q/h)}{\xi} = \pdiff{q}{\xi} - \frac{q}{h}\pdiff{h}{\xi} \approx
     \\*
     & \approx
     \underbrace{ \left( \pdiff{q^{n+\theta,p}}{\xi} + \left(- \frac{q^{n+\theta,p}}{h^{n+\theta,p}}\right)   \pdiff{h^{n+\theta,p}}{\xi} \right)}_{\textit {to right hand side}} +
@@ -984,7 +984,7 @@ The discretization in time for the main terms is given and need to performed for
 \end{align}
 %
 \begin{align}
-    &\pdiff{q}{\eta} - \frac{q}{h}\pdiff{h}{\eta}
+    &h \pdiff{(q/h)}{\eta} = \pdiff{q}{\eta} - \frac{q}{h}\pdiff{h}{\eta} \approx
     \\
 & \approx
 \underbrace{ \left( \pdiff{q^{n+\theta,p}}{\eta} + \left(- \frac{q^{n+\theta,p}}{h^{n+\theta,p}}\right)  \pdiff{h^{n+\theta,p}}{\eta} \right)}_{\textit {to right hand side}} +
@@ -1000,7 +1000,7 @@ The discretization in time for the main terms is given and need to performed for
 \end{align}
 %
 \begin{align}
-        &\pdiff{r}{\xi} - \frac{r}{h}\pdiff{h}{\xi} \approx
+        &h \pdiff{(r/h)}{\xi} = \pdiff{r}{\xi} - \frac{r}{h}\pdiff{h}{\xi} \approx
     \\*
 & \approx
 \underbrace{ \left( \pdiff{r^{n+\theta,p}}{\xi} + \left(- \frac{r^{n+\theta,p}}{h^{n+\theta,p}}\right)   \pdiff{h^{n+\theta,p}}{\xi} \right)}_{\textit {to right hand side}} +
@@ -1016,7 +1016,7 @@ The discretization in time for the main terms is given and need to performed for
 \end{align}
 %
 \begin{align}
-    &\pdiff{r}{\eta} - \frac{r}{h}\pdiff{h}{\eta}\approx
+    &h \pdiff{(r/h)}{\eta} = \pdiff{r}{\eta} - \frac{r}{h}\pdiff{h}{\eta}\approx
     \\*
     & \approx
     \underbrace{ \left( \pdiff{r^{n+\theta,p}}{\eta} + \left(- \frac{r^{n+\theta,p}}{h^{n+\theta,p}}\right) \pdiff{h^{n+\theta,p}}{\eta} \right)}_{\textit {to right hand side}} +
