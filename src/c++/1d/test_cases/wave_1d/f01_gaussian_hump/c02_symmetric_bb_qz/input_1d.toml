@@ -1,4 +1,4 @@
-Logging = ""  # "iterations", "matrix", "pattern"
+Logging = "None"  # "iterations", "matrix", "pattern"
 
 [Boundary]
     treg        = 600.0  # Regularization time boundary signal

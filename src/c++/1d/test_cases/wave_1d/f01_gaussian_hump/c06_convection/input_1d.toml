@@ -51,4 +51,4 @@ Logging = "None"  # "iterations", "matrix", "pattern"
 [Time]
     tunit  = "h"  # "s", "m", "h", "d"
     tstart = 0.0
-    tstop  = 8.0
+    tstop  = 12.0

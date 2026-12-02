@@ -1,4 +1,4 @@
-Logging = ""  # "iterations", "matrix", "pattern"
+Logging = "None"  # "iterations", "matrix", "pattern"
 
 [Boundary]
     treg        = 600.0  # Regularization time boundary signal
@@ -51,4 +51,4 @@ Logging = ""  # "iterations", "matrix", "pattern"
 [Time]
     tunit  = "h"  # "s", "m", "h", "d"
     tstart = 0.0
-    tstop  = 6.0
+    tstop  = 12.0
