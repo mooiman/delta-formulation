@@ -1096,9 +1096,9 @@ int main(int argc, char* argv[])
                     double corr_term = 0.0;
                     if (bc_vars[BC_WEST] == "zeta")
                     {
-                        A.coeffRef(c_eq, ph   ) += -dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0];
-                        A.coeffRef(c_eq, ph_e ) += -dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1];
-                        A.coeffRef(c_eq, ph_ee) += -dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2];
+                        A.coeffRef(c_eq, ph   ) += -dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0];
+                        A.coeffRef(c_eq, ph_e ) += -dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1];
+                        A.coeffRef(c_eq, ph_ee) += -dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2];
                         corr_term = dhdt + eps_bc_corr * ((bc[BC_WEST] - zb_b) - htheta_b);
                         rhs[c_eq] += corr_term;
                     }
@@ -1342,9 +1342,9 @@ int main(int argc, char* argv[])
                     if (bc_vars[BC_EAST] == "zeta")
                     {
                         if (stationary) { sign = -1.0; }
-                        A.coeffRef(c_eq, ph   ) += dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0];
-                        A.coeffRef(c_eq, ph_w ) += dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1];
-                        A.coeffRef(c_eq, ph_ww) += dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2];
+                        A.coeffRef(c_eq, ph   ) += dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0];
+                        A.coeffRef(c_eq, ph_w ) += dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1];
+                        A.coeffRef(c_eq, ph_ww) += dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2];
                         corr_term = - ( dhdt + sign * eps_bc_corr * ((bc[BC_EAST] - zb_b) - htheta_b) );
                         rhs[c_eq] += corr_term;
                         sign = 1.0;

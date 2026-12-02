@@ -5,7 +5,7 @@
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <LocalDebuggerCommandArguments>--toml c:\Users\janmo\checkouts\git\delta-formulation-main\src\c++\1d\test_cases\e03_1d_wave\f01_gaussian_hump\c04_symmetric_bb_zz\input_1d.toml</LocalDebuggerCommandArguments>
+    <LocalDebuggerCommandArguments>--toml c:\Users\janmo\checkouts\git\delta-formulation-main\src\c++\1d\test_cases\wave_1d\fxx_test\cartesian_west_east_dx160\input_1d.toml</LocalDebuggerCommandArguments>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <PropertyGroup>
