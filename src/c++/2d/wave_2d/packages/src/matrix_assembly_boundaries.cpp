@@ -347,21 +347,21 @@ int boundary_north(double* values, size_t row, size_t c_eq, size_t q_eq, size_t 
             {
                 // face 0
                 face_fac = 0.5 * dy_deta_0;
-                add_value(values, col_wb , face_fac * 1./4. * (dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_ws , face_fac * 1./4. * (dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_wss, face_fac * 1./4. * (dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
-                add_value(values, col_b  , face_fac * 3./4. * (dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_s  , face_fac * 3./4. * (dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_ss , face_fac * 3./4. * (dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_wb , face_fac * 1./4. * (dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_ws , face_fac * 1./4. * (dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_wss, face_fac * 1./4. * (dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_b  , face_fac * 3./4. * (dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_s  , face_fac * 3./4. * (dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_ss , face_fac * 3./4. * (dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
 
                 // face 1
                 face_fac = 0.5 * dy_deta_1;
-                add_value(values, col_b  , face_fac * 3./4. * (dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_s  , face_fac * 3./4. * (dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_ss , face_fac * 3./4. * (dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
-                add_value(values, col_eb , face_fac * 1./4. * (dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_es , face_fac * 1./4. * (dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_ess, face_fac * 1./4. * (dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_b  , face_fac * 3./4. * (dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_s  , face_fac * 3./4. * (dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_ss , face_fac * 3./4. * (dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_eb , face_fac * 1./4. * (dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_es , face_fac * 1./4. * (dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_ess, face_fac * 1./4. * (dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
 
                 double zb_w = w_ess[0] * zb[p_2] + w_ess[1] * zb[p_1] + w_ess[2] * zb[p_0];
                 double zb_b = w_ess[0] * zb[p_5] + w_ess[1] * zb[p_4] + w_ess[2] * zb[p_3];
@@ -1051,21 +1051,21 @@ int boundary_east(double* values, size_t row, size_t c_eq, size_t q_eq, size_t r
             {
                 // face 0
                 face_fac = 0.5 * dx_dxi_0;
-                add_value(values, col_nb , face_fac * 1./4. * (dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_nw , face_fac * 1./4. * (dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_nww, face_fac * 1./4. * (dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
-                add_value(values, col_b  , face_fac * 3./4. * (dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_w  , face_fac * 3./4. * (dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_ww , face_fac * 3./4. * (dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_nb , face_fac * 1./4. * (dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_nw , face_fac * 1./4. * (dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_nww, face_fac * 1./4. * (dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_b  , face_fac * 3./4. * (dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_w  , face_fac * 3./4. * (dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_ww , face_fac * 3./4. * (dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
 
                 // face 1
                 face_fac = 0.5 * dx_dxi_1;
-                add_value(values, col_b  , face_fac * 3./4. * (dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_w  , face_fac * 3./4. * (dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_ww , face_fac * 3./4. * (dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
-                add_value(values, col_sb , face_fac * 1./4. * (dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_sw , face_fac * 1./4. * (dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_sww, face_fac * 1./4. * (dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_b  , face_fac * 3./4. * (dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_w  , face_fac * 3./4. * (dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_ww , face_fac * 3./4. * (dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_sb , face_fac * 1./4. * (dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_sw , face_fac * 1./4. * (dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_sww, face_fac * 1./4. * (dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
 
                 double zb_n = w_ess[0] * zb[p_8] + w_ess[1] * zb[p_5] + w_ess[2] * zb[p_2];
                 double zb_b = w_ess[0] * zb[p_7] + w_ess[1] * zb[p_4] + w_ess[2] * zb[p_1];
@@ -1755,21 +1755,21 @@ int boundary_south(double* values, size_t row, size_t c_eq, size_t q_eq, size_t 
             {
                 // face 0
                 face_fac = 0.5 * dy_deta_0;
-                add_value(values, col_eb , face_fac * 1./4. * (-dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_en , face_fac * 1./4. * (-dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_enn, face_fac * 1./4. * (-dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
-                add_value(values, col_b  , face_fac * 3./4. * (-dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_n  , face_fac * 3./4. * (-dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_nn , face_fac * 3./4. * (-dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_eb , face_fac * 1./4. * (-dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_en , face_fac * 1./4. * (-dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_enn, face_fac * 1./4. * (-dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_b  , face_fac * 3./4. * (-dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_n  , face_fac * 3./4. * (-dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_nn , face_fac * 3./4. * (-dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
 
                 // face 1
                 face_fac = 0.5 * dy_deta_1;
-                add_value(values, col_b  , face_fac * 3./4. * (-dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_n  , face_fac * 3./4. * (-dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_nn , face_fac * 3./4. * (-dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
-                add_value(values, col_wb , face_fac * 1./4. * (-dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_wn , face_fac * 1./4. * (-dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_wnn, face_fac * 1./4. * (-dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_b  , face_fac * 3./4. * (-dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_n  , face_fac * 3./4. * (-dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_nn , face_fac * 3./4. * (-dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_wb , face_fac * 1./4. * (-dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_wn , face_fac * 1./4. * (-dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_wnn, face_fac * 1./4. * (-dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
 
                 double zb_e = w_ess[0] * zb[p_6] + w_ess[1] * zb[p_7] + w_ess[2] * zb[p_8];
                 double zb_b = w_ess[0] * zb[p_3] + w_ess[1] * zb[p_4] + w_ess[2] * zb[p_5];
@@ -2461,21 +2461,21 @@ int boundary_west(double* values, size_t row, size_t c_eq, size_t q_eq, size_t r
             {
                 // face 0
                 face_fac = 0.5 * dx_dxi_0;
-                add_value(values, col_sb , face_fac * 1./4. * (-dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_se , face_fac * 1./4. * (-dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_see, face_fac * 1./4. * (-dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
-                add_value(values, col_b  , face_fac * 3./4. * (-dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_e  , face_fac * 3./4. * (-dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_ee , face_fac * 3./4. * (-dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_sb , face_fac * 1./4. * (-dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_se , face_fac * 1./4. * (-dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_see, face_fac * 1./4. * (-dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_b  , face_fac * 3./4. * (-dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_e  , face_fac * 3./4. * (-dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_ee , face_fac * 3./4. * (-dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
 
                 // face 1
                 face_fac = 0.5 * dx_dxi_1;
-                add_value(values, col_b  , face_fac * 3./4. * (-dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_e  , face_fac * 3./4. * (-dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_ee , face_fac * 3./4. * (-dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
-                add_value(values, col_nb , face_fac * 1./4. * (-dtinv * w_ess[0] - eps_bc_corr * theta * w_ess[0]));
-                add_value(values, col_ne , face_fac * 1./4. * (-dtinv * w_ess[1] - eps_bc_corr * theta * w_ess[1]));
-                add_value(values, col_nee, face_fac * 1./4. * (-dtinv * w_ess[2] - eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_b  , face_fac * 3./4. * (-dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_e  , face_fac * 3./4. * (-dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_ee , face_fac * 3./4. * (-dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
+                add_value(values, col_nb , face_fac * 1./4. * (-dtinv * w_ess[0] + eps_bc_corr * theta * w_ess[0]));
+                add_value(values, col_ne , face_fac * 1./4. * (-dtinv * w_ess[1] + eps_bc_corr * theta * w_ess[1]));
+                add_value(values, col_nee, face_fac * 1./4. * (-dtinv * w_ess[2] + eps_bc_corr * theta * w_ess[2]));
 
                 double zb_s = w_ess[0] * zb[p_0] + w_ess[1] * zb[p_3] + w_ess[2] * zb[p_6];
                 double zb_b = w_ess[0] * zb[p_1] + w_ess[1] * zb[p_4] + w_ess[2] * zb[p_7];
