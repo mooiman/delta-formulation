@@ -1,4 +1,12 @@
-# Logging = "matrix"  # "iterations", "matrix"
+Logging = "None"  # "iterations", "matrix"
+
+[Boundary] # north, east, south, west
+    treg = 150.0                                  # Regularization time boundary signal
+    eps_bc_corr = 1.0e-2
+    bc_signals = ["constant", "constant", "constant", "constant"]
+    bc_type = ["free_slip", "borsboom", "free_slip", "borsboom"] # Type "borsboom", "free_slip", "mooiman" 
+    bc_vars = ["r", "zeta", "r", "q"]
+    bc_vals = [0.0, 0.0, 0.0, 4.0]
 
 [Domain]
     mesh_file = "geometry/402x6_dx02d50_net.nc"
@@ -8,13 +16,21 @@
     ini_vals      = [0.0, 0.0, 0.0]
     ini_vars      = ["zeta_constant", "u_constant", "v_constant"]
 
-[Boundary] # north, east, south, west
-    bc_signals = ["constant", "constant", "constant", "constant"]
-    bc_type = ["free_slip", "borsboom", "free_slip", "borsboom"] # Type "borsboom", "free_slip", "mooiman" 
-    bc_vars = ["r", "zeta", "r", "q"]
-    bc_vals = [0.0, 0.0, 0.0, 4.0]
-    treg = 150.0                                  # Regularization time boundary signal
-    eps_bc_corr = 1.0e-2
+[Numerics]
+    dt = 5.0                               # Time step size [s], if dt == 0: then stationary problem
+    theta = 0.5                            # Implicitness factor (0.5 <= theta <= 1.0)
+    c_psi = 4.0
+    iter_max = 25                          # Maximum number of nonlinear iterations
+    eps_newton = 1.0e-12
+    eps_bicgstab = 1.0e-12
+    regularization_init = true
+    regularization_iter = false
+    regularization_time = false
+
+[Output]
+    dt_his = 0.01       # [s]
+    dt_map = 30.0       # [s]
+    dt_screen = 120.0   # [s]
 
 [Physics]
     g = 10.0                                      # Gravitational acceleration
@@ -26,21 +42,6 @@
     do_bed_shear_stress = false            # Include momentum bed shear stress term
     viscosity = 0.01
     chezy_coefficient = 50.0               # Chezy coefficient
-
-[Numerics]
-    dt = 5.0                               # Time step size [s], if dt == 0: then stationary problem
-    iter_max = 25                          # Maximum number of nonlinear iterations
-    theta = 0.5                            # Implicitness factor (0.5 <= theta <= 1.0)
-    regularization_init = true
-    regularization_iter = false
-    regularization_time = false
-    eps_newton = 1.0e-12
-    eps_bicgstab = 1.0e-12
-
-[Output]
-    dt_his = 0.01       # [s]
-    dt_map = 30.0       # [s]
-    dt_screen = 120.0   # [s]
 
 [Time]
     tunit= "s"
