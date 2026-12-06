@@ -97,6 +97,7 @@ _data_input read_toml_file(std::filesystem::path & input_dir, std::filesystem::p
     data.physics.visc_const = tbl_chp["viscosity"].value_or(double(0.0));
     data.physics.do_source = tbl_chp["do_source"].value_or(bool(false));
     data.physics.src_type = tbl_chp["src_type"].value_or("none");
+    data.physics.src_alpha = tbl_chp["src_alpha"].value_or(double(1.0));
 
     // Time
     tbl_chp = *tbl["Time"].as_table();

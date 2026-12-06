@@ -297,6 +297,7 @@ int main(int argc, char* argv[])
     bool do_viscosity = input_data.physics.do_viscosity;
     bool do_source =input_data.physics.do_source;
     std::string src_type = input_data.physics.src_type;
+    double src_alpha = input_data.physics.src_alpha;
 
     double dt_his = input_data.output.dt_his;
     double dt_map = input_data.output.dt_map;
@@ -553,8 +554,8 @@ int main(int argc, char* argv[])
         log_file << std::setprecision(4) << time << std::endl;
 #endif
         std::vector<double> bc(2, 0.0);
-        boundary_condition(bc[BC_WEST ], bc_vals[BC_WEST ], time, treg, bc_signals[BC_WEST], ini_vals[BC_WEST]);
-        boundary_condition(bc[BC_EAST ], bc_vals[BC_EAST ], time, treg, bc_signals[BC_EAST], ini_vals[BC_EAST]);
+        boundary_condition(bc[BC_WEST ], bc_vals[BC_WEST ], time, treg, bc_signals[BC_WEST], ini_vals[BC_WEST], input_data);
+        boundary_condition(bc[BC_EAST ], bc_vals[BC_EAST ], time, treg, bc_signals[BC_EAST], ini_vals[BC_EAST], input_data);
 
         std::string logging_org = logging;
         //if (time == 14400.0 || nst == 1 || nst == 2){
@@ -668,16 +669,15 @@ int main(int argc, char* argv[])
                 // 
                 if (do_source && src_type == "quadratic")
                 {
-                    A.coeffRef(i, i - 1) += theta * 2.* utheta[i - 1] * 1./4.;
-                    A.coeffRef(i, i    ) += theta * 2.* utheta[i    ] * 3./4.;
-                    A.coeffRef(i, i    ) += theta * 2.* utheta[i    ] * 3./4.;
-                    A.coeffRef(i, i + 1) += theta * 2.* utheta[i + 1] * 1./4.;
+                    A.coeffRef(i, i - 1) += src_alpha * theta * 2.* utheta[i - 1] * 1./4.;
+                    A.coeffRef(i, i    ) += src_alpha * theta * 2.* utheta[i    ] * 3./4.;
+                    A.coeffRef(i, i    ) += src_alpha * theta * 2.* utheta[i    ] * 3./4.;
+                    A.coeffRef(i, i + 1) += src_alpha * theta * 2.* utheta[i + 1] * 1./4.;
                     double u_0 = 0.25 * (utheta[i - 1] + 3. * utheta[i]);
                     double u_1 = 0.25 * (utheta[i + 1] + 3. * utheta[i]);
                     rhs[i] += (
-                        0.5 * dx * (u_0 * u_0 + u_1 * u_1)
+                        src_alpha * 0.25 * dx * (u_0 + u_1) * (u_0 + u_1)
                         );
-                        //0.25 * dx * (u_0 + u_1) * (u_0 + u_1)
                 }
             }
             {
@@ -751,7 +751,7 @@ int main(int argc, char* argv[])
                     A.coeffRef(i, i    ) = 0.0;  //  w_ess[0];
                     A.coeffRef(i, i - 1) = 1.0;  //  w_ess[1];
                     A.coeffRef(i, i - 2) = 0.0;  //  w_ess[2];
-                    corr_term = -(bc[BC_EAST] - up_bnd);
+                    corr_term = (bc[BC_EAST] - up_bnd);
                     rhs[i] = corr_term;
 
                     i = nx - 2;

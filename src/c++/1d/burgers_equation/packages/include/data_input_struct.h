@@ -93,6 +93,7 @@ struct _physics {
     bool do_viscosity;
     bool do_source;
     std::string src_type;
+    double src_alpha;
 };
 struct _time {
     std::string tunit;

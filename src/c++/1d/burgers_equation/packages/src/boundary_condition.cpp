@@ -26,7 +26,7 @@
 
 #include "boundary_condition.h"
 
-void boundary_condition(double& bc0_out, double& bc0_in, double& time, double& treg, std::string bc_signal, double u_initial)
+void boundary_condition(double& bc0_out, double& bc0_in, double& time, double& treg, std::string bc_signal, double u_initial, struct _data_input input_data)
 {
     double reg_factor = 1.0;
     if (time < treg)
@@ -72,11 +72,11 @@ void boundary_condition(double& bc0_out, double& bc0_in, double& time, double& t
         //
         if (time < treg)
         {
-            bc0_out = u_initial + reg_factor * std::exp(bc0_in);
+            bc0_out = u_initial + reg_factor * std::exp(input_data.physics.src_alpha * bc0_in);
         }
         else
         {
-            bc0_out =  u_initial + std::exp(bc0_in);
+            bc0_out =  u_initial + std::exp(input_data.physics.src_alpha * bc0_in);
         }
     }
     else

@@ -1,4 +1,4 @@
-//
+﻿//
 // Programmer: Jan Mooiman
 // Email     : jan.mooiman@outlook.com
 //
@@ -128,7 +128,27 @@ int init_velocity(std::vector<double>& u, const std::vector<double>& ini_u_bnd, 
         }
         status = 0;
     }
-    else if (ini_var == "colombo")
+    else if (ini_var == "gauss_collides")  // 𝑢(𝑥, 0) = 1.2 exp (−(𝑥+ 3)2) −1.2 exp (−(𝑥−3)2). Avila-LeonEtAl (2027) Test 1
+    {
+        compatible = true;  // fill u[i] with linear function between boundary values ini_u_bnd[0] and ini_u_bnd[1]
+        size_t shift = 1;
+        for (size_t i = 0; i < shift; ++i)
+        {
+           u[i] = ini_u_bnd[0];
+        }
+        for (size_t i = shift; i < nx - shift; ++i)
+        {
+            double x_begin = x[shift];
+            double x_end = x[nx - 1 - shift];
+            u[i] = 1.2 * std::exp(-std::pow((x[i] + 3.), 2.)) - 1.2 * std::exp(-std::pow((x[i] - 3.), 2.));
+        }
+        for (size_t i = nx - shift; i < nx; ++i)
+        {
+           u[i] = ini_u_bnd[1];
+        }
+        status = 0;
+    }
+else if (ini_var == "colombo")
     {
         compatible = false;
         double mu = -0.5;

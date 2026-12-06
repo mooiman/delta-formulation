@@ -30,6 +30,8 @@
 #include <vector>
 #include <string>
 
-void boundary_condition(double&, double&, double&, double&, std::string bnd_type, double u_initial);
+#include "data_input_struct.h"
+
+void boundary_condition(double&, double&, double&, double&, std::string bnd_type, double u_initial, struct _data_input input_data);
 
 #endif __ADV_DIFF_BOUNDARY_CONDITION_H__
