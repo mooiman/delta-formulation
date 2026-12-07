@@ -14,7 +14,7 @@ cd c04_symmetric_bb_zz
 call run_test.bat
 cd ..
 
-cd c05_symmetric_mm_qz
+cd c05_symmetric_mm_zz
 call run_test.bat
 cd ..
 
