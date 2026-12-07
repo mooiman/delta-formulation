@@ -781,26 +781,30 @@ int main(int argc, char* argv[])
 
                     double up_bnd = w_nat[0] * up[i] + w_nat[1] * up[i - 1] + w_nat[2] * up[i - 2];
                     double un_bnd = w_nat[0] * un[i] + w_nat[1] * un[i - 1] + w_nat[2] * un[i - 2];
+                    double utheta_bnd = w_nat[0] * utheta[i] + w_nat[1] * utheta[i - 1] + w_nat[2] * utheta[i - 2];
                     double dudt = dtinv * (up_bnd - un_bnd);
                     
                     double ududx =  0.5 * (utheta[i] + utheta[i - 1]) * (utheta[i] - utheta[i - 1]) * dxinv;
+
+                    double src_u2 = src_alpha * utheta_bnd * utheta_bnd;
                     
                     A.coeffRef(i, i    ) = dtinv * w_nat[0] + theta * dxinv * utheta[i];
                     A.coeffRef(i, i - 1) = dtinv * w_nat[1] - theta * dxinv * utheta[i - 1];
                     A.coeffRef(i, i - 2) = dtinv * w_nat[2];
-                    rhs[i] = - (dudt + ududx);
+
+                    rhs[i] = - (dudt + ududx - src_u2);
 
                     // viscosity contribution
-                    //if (do_viscosity)
-                    //{
-                    //    double visc_im12 = -0.5 * (visc[i - 1] + visc[i-1]);
-                    //    A.coeffRef(i, i - 2) += - visc_im12 * theta * dxinv * dxinv;
-                    //    A.coeffRef(i, i - 1) += 2.0 * visc_im12 * theta * dxinv * dxinv;
-                    //    A.coeffRef(i, i    ) += - visc_im12 * theta * dxinv * dxinv;
-                    //    rhs[i] += -(
-                    //        visc_im12 * dxinv * dxinv * (utheta[i] - 2. * utheta[i - 1] + utheta[i - 2])
-                    //        );
-                    //}
+                    if (do_viscosity)
+                    {
+                        double visc_im12 = -0.5 * (visc[i - 1] + visc[i-1]);
+                        A.coeffRef(i, i - 2) += + visc_im12 * theta * dxinv * dxinv;
+                        A.coeffRef(i, i - 1) += - 2.0 * visc_im12 * theta * dxinv * dxinv;
+                        A.coeffRef(i, i    ) += + visc_im12 * theta * dxinv * dxinv;
+                        rhs[i] += -(
+                            visc_im12 * dxinv * dxinv * (utheta[i] - 2. * utheta[i - 1] + utheta[i - 2])
+                            );
+                    }
                 }
                 else
                 {
