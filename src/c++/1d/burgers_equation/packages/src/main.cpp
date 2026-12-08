@@ -783,9 +783,9 @@ int main(int argc, char* argv[])
 
                     double src_u2 = src_alpha * utheta_bnd * utheta_bnd;
                     
-                    A.coeffRef(i, i    ) = dtinv * w_nat[0] + theta * dxinv * utheta[i    ] - 0.5 * 2.0 * src_alpha * utheta_bnd;
-                    A.coeffRef(i, i - 1) = dtinv * w_nat[1] - theta * dxinv * utheta[i - 1] - 0.5 * 2.0 * src_alpha * utheta_bnd;
-                    A.coeffRef(i, i - 2) = dtinv * w_nat[2];
+                    A.coeffRef(i, i    ) = dtinv * w_nat[0] + theta * dxinv * utheta[i    ] - w_nat[0] * src_alpha * 2.0 * utheta[i];
+                    A.coeffRef(i, i - 1) = dtinv * w_nat[1] - theta * dxinv * utheta[i - 1] - w_nat[1] * src_alpha * 2.0 * utheta[i - 1];
+                    A.coeffRef(i, i - 2) = dtinv * w_nat[2]                                 - w_nat[2] * src_alpha * 2.0 * utheta[i - 2];
 
                     rhs[i] = - (dudt + ududx - src_u2);
 
