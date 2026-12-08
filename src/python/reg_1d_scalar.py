@@ -19,11 +19,15 @@ import regularization_function as regf
 matplotlib.use('QtAgg')
 
 
+def sawtooth(x, A=1.0, T=1.0):
+    return 2.0 * A * (x / T - np.floor(x / T)) - A
+
+
 def cm2inch(cm):
     return cm / 2.54
 
 
-def main(bath_in = 12, Lx_in=1000., dx_in=50.0, c_psi_in= 2., left_in = 0.0, right_in = 1.0):  # c_psi paragraph after eq. 10 of article
+def main(bath_in = 13, Lx_in=1000., dx_in=40.0, c_psi_in= 2., left_in = 0.0, right_in = 1.0):  # c_psi paragraph after eq. 10 of article
     bathymetry = int(bath_in)
     Lx = float(Lx_in)
     dx = float(dx_in)
@@ -298,6 +302,21 @@ def main(bath_in = 12, Lx_in=1000., dx_in=50.0, c_psi_in= 2., left_in = 0.0, rig
                 ugiv_ana[i] = dike_height - 1 # summerbed
             if x_ana[i] >= 0.9 * Lx:
                 ugiv_ana[i] = dike_height + 1  # winterdike
+    elif bathymetry == 13:
+        period = 200.  # metre
+        for i in range(1, nx-1):
+            ugiv[i] = sawtooth(x[i] + 0.5 * period, A=1.0, T=200. )
+        i = 0
+        ugiv[i] = ugiv[i+1]
+        i = nx-1
+        ugiv[i] = ugiv[i-1]
+
+        for i in range(1, refine*(nx-1)+1 - 1):
+            ugiv_ana[i] = sawtooth(x_ana[i] + 0.5 * period, A=1.0, T=200. )
+        i = 0
+        ugiv_ana[i] = ugiv_ana[i+1]
+        i = refine*(nx-1)
+        ugiv_ana[i] = ugiv_ana[i-1]
 
     else:
         print("No valid bathymetry option defined, value '%s' is not supported." % bathymetry)

@@ -52,6 +52,8 @@ class DFTgui(QMainWindow):
         self.bath_combobox.addItem("Boundary layers", 7)  # current = 9
         self.bath_combobox.addItem("Wiggle", 10)  # current = 10
         self.bath_combobox.addItem("Smooth step", 11)  # current = 11
+        self.bath_combobox.addItem("Summer dike", 12)  # current = 12
+        self.bath_combobox.addItem("Saw tooth", 13)  # current = 13
         self.bath_combobox.setCurrentIndex(9)
 
         self.bath_combobox.setToolTip("Several scalar profiles")
