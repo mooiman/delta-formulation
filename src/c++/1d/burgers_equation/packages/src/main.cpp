@@ -669,15 +669,10 @@ int main(int argc, char* argv[])
                 // 
                 if (do_source && src_type == "quadratic")
                 {
-                    A.coeffRef(i, i - 1) += src_alpha * theta * 2.* utheta[i - 1] * 1./4.;
-                    A.coeffRef(i, i    ) += src_alpha * theta * 2.* utheta[i    ] * 3./4.;
-                    A.coeffRef(i, i    ) += src_alpha * theta * 2.* utheta[i    ] * 3./4.;
-                    A.coeffRef(i, i + 1) += src_alpha * theta * 2.* utheta[i + 1] * 1./4.;
-                    double u_0 = 0.25 * (utheta[i - 1] + 3. * utheta[i]);
-                    double u_1 = 0.25 * (utheta[i + 1] + 3. * utheta[i]);
+                    A.coeffRef(i, i) += -src_alpha * dx * theta * 2.0 * utheta[i];
                     rhs[i] += (
-                        src_alpha * 0.25 * dx * (u_0 + u_1) * (u_0 + u_1)
-                        );
+                              src_alpha * dx * utheta[i] * utheta[i]
+                              );
                 }
             }
             {
@@ -707,19 +702,19 @@ int main(int argc, char* argv[])
                     A.coeffRef(i, i + 1) = 0.0;
                     rhs[i] = -(up[i] - up[i - 1]);  // gradient is zero
                     //
-                    //if (do_viscosity)
-                    //{
-                    //    double visc_im12 = - 0.5 * (visc[i - 1] + visc[i]);
-                    //    double visc_ip12 = - 0.5 * (visc[i] + visc[i + 1]);
-                    //
-                    //    A.coeffRef(i, i - 1) += + visc_im12 * dxinv;
-                    //    A.coeffRef(i, i    ) += - visc_im12 * dxinv;
-                    //    A.coeffRef(i, i    ) += - visc_ip12 * dxinv;
-                    //    A.coeffRef(i, i + 1) += + visc_ip12 * dxinv;
-                    //    rhs[i] += -(
-                    //        visc_ip12 * dxinv * (up[i + 1] - up[i]) - visc_im12 * dxinv * (up[i] - up[i - 1])
-                    //        );
-                    //}
+                    if (do_viscosity)
+                    {
+                        double visc_im12 = - 0.5 * (visc[i - 1] + visc[i]);
+                        double visc_ip12 = - 0.5 * (visc[i] + visc[i + 1]);
+                    
+                        A.coeffRef(i, i - 1) += + visc_im12 * dxinv;
+                        A.coeffRef(i, i    ) += - visc_im12 * dxinv;
+                        A.coeffRef(i, i    ) += - visc_ip12 * dxinv;
+                        A.coeffRef(i, i + 1) += + visc_ip12 * dxinv;
+                        rhs[i] += -(
+                            visc_ip12 * dxinv * (up[i + 1] - up[i]) - visc_im12 * dxinv * (up[i] - up[i - 1])
+                            );
+                    }
                 }
                 else
                 {
@@ -788,8 +783,8 @@ int main(int argc, char* argv[])
 
                     double src_u2 = src_alpha * utheta_bnd * utheta_bnd;
                     
-                    A.coeffRef(i, i    ) = dtinv * w_nat[0] + theta * dxinv * utheta[i];
-                    A.coeffRef(i, i - 1) = dtinv * w_nat[1] - theta * dxinv * utheta[i - 1];
+                    A.coeffRef(i, i    ) = dtinv * w_nat[0] + theta * dxinv * utheta[i    ] - 0.5 * 2.0 * src_alpha * utheta_bnd;
+                    A.coeffRef(i, i - 1) = dtinv * w_nat[1] - theta * dxinv * utheta[i - 1] - 0.5 * 2.0 * src_alpha * utheta_bnd;
                     A.coeffRef(i, i - 2) = dtinv * w_nat[2];
 
                     rhs[i] = - (dudt + ududx - src_u2);
