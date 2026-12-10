@@ -1,0 +1,41 @@
+openfile '.\output_cpsi_4d0\burgers_eq_dx0.01_dt0.01_map.nc'
+selectfield 'Velocity'
+hselectiontype '(M,N) point/path'
+editt '251'
+editmn '2:1:1502'
+colour [ 0 0 0 ]
+marker '.'
+plotcoordinate 'x coordinate'
+quickview
+
+openfile '.\output_cpsi_2d0\burgers_eq_dx0.01_dt0.01_map.nc'
+selectfield 'Velocity'
+hselectiontype '(M,N) point/path'
+editt '251'
+editmn '2:1:1502'
+colour [ 0 0 1 ]
+marker '.'
+plotcoordinate 'x coordinate'
+addtoplot
+
+#-------------------------------------------------------------------------------
+
+openfile '.\output_cpsi_4d0\burgers_eq_dx0.01_dt0.01_map.nc'
+selectfield 'Viscosity (used)'
+hselectiontype '(M,N) point/path'
+editt '251'
+editmn '2:1:1502'
+colour [ 0 0 0 ]
+marker '.'
+plotcoordinate 'x coordinate'
+quickview
+
+openfile '.\output_cpsi_2d0\burgers_eq_dx0.01_dt0.01_map.nc'
+selectfield 'Viscosity (used)'
+hselectiontype '(M,N) point/path'
+editt '251'
+editmn '2:1:1502'
+colour [ 0 0 1 ]
+marker '.'
+plotcoordinate 'x coordinate'
+addtoplot

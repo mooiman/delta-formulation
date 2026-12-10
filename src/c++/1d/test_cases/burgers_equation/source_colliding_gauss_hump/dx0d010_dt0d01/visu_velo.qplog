@@ -1,0 +1,21 @@
+openfile '.\output\burgers_eq_dx0.01_dt0.01_map.nc'
+selectfield 'Velocity'
+hselectiontype '(M,N) point/path'
+editt '1'
+editmn '2:1:1502'
+colour [ 0 0 0 ]
+marker '.'
+plotcoordinate 'x coordinate'
+quickview
+
+#-------------------------------------------------------------------------------
+
+openfile '.\output\burgers_eq_dx0.01_dt0.01_map.nc'
+selectfield 'Viscosity (used)'
+hselectiontype '(M,N) point/path'
+editt '1'
+editmn '2:1:1502'
+colour [ 0 0 0 ]
+marker '.'
+plotcoordinate 'x coordinate'
+quickview
