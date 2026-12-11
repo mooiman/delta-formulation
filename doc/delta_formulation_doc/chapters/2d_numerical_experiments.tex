@@ -76,35 +76,42 @@ In this section a test case is presented for an orthogonal mesh with unequal mes
 
 The numerical experiments are performed with the following initial conditions:
 \begin{align}
-    \zeta(x,y,0) & = 0.01, \quad \bunit{\metre} \\
-    z_b(x,y,0) & = -4.0, \quad \bunit{\metre} \\
-    q(x,y,0) & = 0, \quad \bunit{\square\metre\per\second}
+    \zeta(x,y,0) & = \bqty{0}{\metre} \\
+    z_b(x,y,0) & =
+    \begin{cases}
+        \bqty{-4}{\metre} \textit{ \quad winter bed} \\
+        \bqty{-1}{\metre} \textit{ \quad summer bed}
+    \end{cases}
+    \\
+    q(x,y,0) & = \bqty{0}{\square\metre\per\second}
 \end{align}
 and boundary conditions:
 \begin{align}
-    q(t) & = 4, \text{ left boundary},\quad \bunit{\square\metre\per\square\second} \\
-    \zeta(t) & = 0,  \text{ right boundary},\quad \bunit{m}
+    q(t) & = \bqty{4}{\square\metre\per\square\second}, \textit{ \quad left boundary} \\
+    \zeta(t) & = \bqty{0}{m}, \textit{ \quad right boundary}
 \end{align}
-and the following parameters
+and the following spatial dimensions
 \begin{itemize}
-    \item Length, \bqty{17.5}{\kilo\metre}
-    \item Width, \bqty{2.0}{\kilo\metre}
+    \item Length, $\pm$\bqty{17.5}{\kilo\metre}
+    \item Width, $\pm$\bqty{2.0}{\kilo\metre}
 \begin{itemize}
-    \item Orthogonal mesh size, $\Dx = \bqty{80}{\metre}$ and $\Dy = \qty{40}{\metre}$.
-    \item Non-orthogonal mesh size, 20 gridcell over the width of the river and the other 20 over the floodplains (\autoref{fig:non_ortho_grid_a}). The mesh shown in \autoref{fig:non_ortho_grid_b} is used for the computations.
+    \item Orthogonal mesh size, $\Dx = \bqty{160}{\metre}$ and $\Dy = \bqty{80}{\metre}$.
+    \item Non-orthogonal mesh size, 20 gridcell over the width of the river and the other 20 over the floodplains (\autoref{fig:non_ortho_grid_a}).
+    The mesh shown in \autoref{fig:non_ortho_grid_b} is used for the computations.
+    For this case the mesh sizes are approximately $\Dx = \bqty{80}{\metre}$ and $\Dy = \bqty{40}{\metre}$
 \end{itemize}
     \item Bed friction, Ch\'ezy coefficient \bqty{50}{{\metre}^{1/2}\, s^{-1}}
 \end{itemize}
 
 %------------------------------------------------------------------------------
 \subsection{Orthogonal mesh}\label{sec:ortho_river_section}
-For this test case the following mesh is used, the river outline is also given in this figure because that is used in \autoref{sec:non_ortho_river_section}:
+For this test case the following mesh is used:
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{figures/meander_cartesian.png}
-    \caption{Constant quadrangular mesh with $\Dx = \bqty{80}{\metre}$ and $\Dy = \bqty{40}{\metre}$.}
+    \includegraphics[width=\textwidth]{figures/meander_cartesian_dx160dy080.png}
+    \caption{Constant quadrangular mesh with $\Dx = \bqty{160}{\metre}$ and $\Dy = \bqty{80}{\metre}$.}
 \end{figure}
-
+The river outline is also given in the figure because that is used in \autoref{sec:non_ortho_river_section}
 %------------------------------------------------------------------------------
 \subsection{Non-orthogonal meandering mesh}\label{sec:non_ortho_river_section}
 
@@ -112,13 +119,13 @@ The non-orthogonal meandering test case is used to compute a uniform discharge o
 To obtain the computational grid we start from the grid as shown in \autoref{fig:non_ortho_grid_a}, this mesh is regularized for the $y$-coordinate (\autoref{fig:non_ortho_grid_b}) and then used for the computations.
 For this test case the following mesh is used:
 \begin{figure}[H]
-    \includegraphics[width=\textwidth]{figures/meander_constant_dx_5_river20.png}
+    \includegraphics[width=\textwidth]{figures/meander_constant_dx_5_not_regularized.png}
     \caption{Initial constructed mesh with 20 grid cells over the width of the river}
     \label{fig:non_ortho_grid_a}
 \end{figure}
 \begin{figure}[H]
-    \includegraphics[width=\textwidth]{figures/meander_constant_dx_5_river20_smoothed.png}
-    \caption{Non orthogonal mesh, smooth $y$-coordinate over the river width}
+    \includegraphics[width=\textwidth]{figures/meander_constant_dx_5_regularized.png}
+    \caption{Non orthogonal mesh, regularized $y$-coordinate over the river width}
     \label{fig:non_ortho_grid_b}
 \end{figure}
 %------------------------------------------------------------------------------
