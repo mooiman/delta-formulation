@@ -80,7 +80,6 @@ void REGULARIZATION::given_function(
 
     for (size_t i = 0; i < nxny; ++i)
     {
-        // scaling of the input array u_giv_in
         u0[i] = u_giv_in[i];
     }
     for (int iter = 0; iter < m_iter_max; ++iter)
@@ -806,192 +805,184 @@ std::unique_ptr<std::vector<double>>  REGULARIZATION::solve_eq8(struct _grid_met
     A.setFromTriplets(triplets.begin(), triplets.end());
     A.makeCompressed(); // Very important for valuePtr() access
 
-    if (m_logging == "pattern")
-    {
-        std::string header_text = "=== Matrix build matrix pattern (solve eq8) ===========";
-        print_matrix_pattern(A, 1, nx, ny, header_text,log_file);
-    }
-
     double* values = A.valuePtr();         // pointer to all non-zero values
     const int* outer = A.outerIndexPtr();   // row start pointers
 
     size_t c_eq;
-    size_t p0;
+    size_t p_0;
 
     // south-west corner
     for (size_t row = 0; row < 1; row += 1)
     {
         c_eq = outer[row    ];
-        p0 = c_eq/(9);  // p_sw
+        p_0 = c_eq/(9);  // p_sw
 
-        values[c_eq     ] = -2.0;
-        values[c_eq +  1] = 1.0;
-        values[c_eq +  2] = 0.0;
-        values[c_eq +  3] = 1.0;
-        values[c_eq +  4] = 0.0;
-        values[c_eq +  5] = 0.0;
-        values[c_eq +  6] = 0.0;
-        values[c_eq +  7] = 0.0;
-        values[c_eq +  8] = 0.0;
+        values[c_eq    ] = -2.0;
+        values[c_eq + 1] = 1.0;
+        values[c_eq + 2] = 0.0;
+        values[c_eq + 3] = 1.0;
+        values[c_eq + 4] = 0.0;
+        values[c_eq + 5] = 0.0;
+        values[c_eq + 6] = 0.0;
+        values[c_eq + 7] = 0.0;
+        values[c_eq + 8] = 0.0;
         rhs[row    ] = 0.0;
     }
     // west boundary
     for (size_t row = 1; row < (ny - 1); row += 1)
     {
         c_eq = outer[row    ];
-        p0 = c_eq/(9);  // p_w
+        p_0 = c_eq/(9);  // p_w
 
-        values[c_eq     ] = 0.0;
-        values[c_eq +  1] = -1.0;
-        values[c_eq +  2] = 0.0;
-        values[c_eq +  3] = 0.0;
-        values[c_eq +  4] = 1.0;
-        values[c_eq +  5] = 0.0;
-        values[c_eq +  6] = 0.0;
-        values[c_eq +  7] = 0.0;
-        values[c_eq +  8] = 0.0;
+        values[c_eq    ] = 0.0;
+        values[c_eq + 1] = -1.0;
+        values[c_eq + 2] = 0.0;
+        values[c_eq + 3] = 0.0;
+        values[c_eq + 4] = 1.0;
+        values[c_eq + 5] = 0.0;
+        values[c_eq + 6] = 0.0;
+        values[c_eq + 7] = 0.0;
+        values[c_eq + 8] = 0.0;
         rhs[row    ] = 0.0;
     }
     // north-west corner
     for (size_t row = ny - 1; row < ny; row += 1)
     {
         c_eq = outer[row    ];
-        p0 = c_eq/(9);  // p_nw
+        p_0 = c_eq/(9);  // p_nw
 
-        values[c_eq     ] = 0.0;
-        values[c_eq +  1] = 1.0;
-        values[c_eq +  2] = -2.0;
-        values[c_eq +  3] = 0.0;
-        values[c_eq +  4] = 0.0;
-        values[c_eq +  5] = 1.0;
-        values[c_eq +  6] = 0.0;
-        values[c_eq +  7] = 0.0;
-        values[c_eq +  8] = 0.0;
+        values[c_eq    ] = 0.0;
+        values[c_eq + 1] = 1.0;
+        values[c_eq + 2] = -2.0;
+        values[c_eq + 3] = 0.0;
+        values[c_eq + 4] = 0.0;
+        values[c_eq + 5] = 1.0;
+        values[c_eq + 6] = 0.0;
+        values[c_eq + 7] = 0.0;
+        values[c_eq + 8] = 0.0;
         rhs[row    ] = 0.0;
     }
     // interior with south and north boundary
     for (size_t row = 1 * ny; row < (nx - 1) * ny; row += 1) 
     {
         c_eq = outer[row    ];
-        p0 = c_eq/(9);  // p_0
+        p_0 = c_eq/(9);  // p_0
 
         if (row % ny == 0) {
             // south boundary
             c_eq = outer[row    ];
-            p0 = c_eq/(9);  // p_s
+            p_0 = c_eq/(9);  // p_s
 
-            values[c_eq     ] = 0.0;
-            values[c_eq +  1] = 0.0;
-            values[c_eq +  2] = 0.0;
-            values[c_eq +  3] = -1.0;
-            values[c_eq +  4] = 1.0;
-            values[c_eq +  5] = 0.0;
-            values[c_eq +  6] = 0.0;
-            values[c_eq +  7] = 0.0;
-            values[c_eq +  8] = 0.0;
+            values[c_eq    ] = 0.0;
+            values[c_eq + 1] = 0.0;
+            values[c_eq + 2] = 0.0;
+            values[c_eq + 3] = -1.0;
+            values[c_eq + 4] = 1.0;
+            values[c_eq + 5] = 0.0;
+            values[c_eq + 6] = 0.0;
+            values[c_eq + 7] = 0.0;
+            values[c_eq + 8] = 0.0;
             rhs[row    ] = 0.0;
             continue;
         }
         if ((row + 1) % ny == 0) {
             // north boundary
             c_eq = outer[row    ];
-            p0 = c_eq/(9);  // p_n
+            p_0 = c_eq/(9);  // p_n
 
-            values[c_eq     ] = 0.0;
-            values[c_eq +  1] = 0.0;
-            values[c_eq +  2] = 0.0;
-            values[c_eq +  3] = 0.0;
-            values[c_eq +  4] = -1.0;
-            values[c_eq +  5] = 1.0;
-            values[c_eq +  6] = 0.0;
-            values[c_eq +  7] = 0.0;
-            values[c_eq +  8] = 0.0;
+            values[c_eq    ] = 0.0;
+            values[c_eq + 1] = 0.0;
+            values[c_eq + 2] = 0.0;
+            values[c_eq + 3] = 0.0;
+            values[c_eq + 4] = -1.0;
+            values[c_eq + 5] = 1.0;
+            values[c_eq + 6] = 0.0;
+            values[c_eq + 7] = 0.0;
+            values[c_eq + 8] = 0.0;
             rhs[row    ] = 0.0;
             continue;
         }
 
-        size_t p_sw = p0 - ny - 1;
-        size_t p_w  = p0 - ny    ;
-        size_t p_nw = p0 - ny + 1;
-        size_t p_s  = p0 - 1;
-        size_t p_0  = p0    ;
-        size_t p_n  = p0 + 1;
-        size_t p_se = p0 + ny - 1;
-        size_t p_e  = p0 + ny    ;
-        size_t p_ne = p0 + ny + 1;
+        size_t p_sw = p_0 - ny - 1;
+        size_t p_w  = p_0 - ny    ;
+        size_t p_nw = p_0 - ny + 1;
+        size_t p_s  = p_0 - 1;
+        size_t p_0  = p_0    ;
+        size_t p_n  = p_0 + 1;
+        size_t p_se = p_0 + ny - 1;
+        size_t p_e  = p_0 + ny    ;
+        size_t p_ne = p_0 + ny + 1;
         
-        values[c_eq     ] = m_mass[0] * m_mass[0] - 1.0/6.0 * c_error;
-        values[c_eq +  1] = m_mass[0] * m_mass[1] - 4.0/6.0 * c_error;
-        values[c_eq +  2] = m_mass[0] * m_mass[2] - 1.0/6.0 * c_error;
-        values[c_eq +  3] = m_mass[1] * m_mass[0] - 4.0/6.0 * c_error;
-        values[c_eq +  4] = m_mass[1] * m_mass[1] + 20.0/6.0 * c_error;
-        values[c_eq +  5] = m_mass[1] * m_mass[2] - 4.0/6.0 * c_error;
-        values[c_eq +  6] = m_mass[2] * m_mass[0] - 1.0/6.0 * c_error;
-        values[c_eq +  7] = m_mass[2] * m_mass[1] - 4.0/6.0 * c_error;
-        values[c_eq +  8] = m_mass[2] * m_mass[2] - 1.0/6.0 * c_error;
+        values[c_eq    ] = m_mass[0] * m_mass[0] - 1.0/6.0 * c_error;
+        values[c_eq + 1] = m_mass[0] * m_mass[1] - 4.0/6.0 * c_error;
+        values[c_eq + 2] = m_mass[0] * m_mass[2] - 1.0/6.0 * c_error;
+        values[c_eq + 3] = m_mass[1] * m_mass[0] - 4.0/6.0 * c_error;
+        values[c_eq + 4] = m_mass[1] * m_mass[1] + 20.0/6.0 * c_error;
+        values[c_eq + 5] = m_mass[1] * m_mass[2] - 4.0/6.0 * c_error;
+        values[c_eq + 6] = m_mass[2] * m_mass[0] - 1.0/6.0 * c_error;
+        values[c_eq + 7] = m_mass[2] * m_mass[1] - 4.0/6.0 * c_error;
+        values[c_eq + 8] = m_mass[2] * m_mass[2] - 1.0/6.0 * c_error;
 
         rhs[row]  =  1./64. * (u0_xixi[p_sw] + u0_etaeta[p_sw]);
         rhs[row] +=  6./64. * (u0_xixi[p_w ] + u0_etaeta[p_w ]);
         rhs[row] +=  1./64. * (u0_xixi[p_nw] + u0_etaeta[p_nw]);
-        
         rhs[row] +=  6./64. * (u0_xixi[p_s ] + u0_etaeta[p_s ]);
         rhs[row] += 36./64. * (u0_xixi[p_0 ] + u0_etaeta[p_0 ]);
         rhs[row] +=  6./64. * (u0_xixi[p_n ] + u0_etaeta[p_n ]);
-        
         rhs[row] +=  1./64. * (u0_xixi[p_se] + u0_etaeta[p_se]);
         rhs[row] +=  6./64. * (u0_xixi[p_e ] + u0_etaeta[p_e ]);
         rhs[row] +=  1./64. * (u0_xixi[p_ne] + u0_etaeta[p_ne]);
-        //rhs[row] = std::abs((u0_xixi[p_0 ] + u0_etaeta[p_0 ]));
+        rhs[row] = std::abs(rhs[p_0]);
     }
     // south-east corner
     for (size_t row = (nx - 1) * ny; row < (nx - 1) * ny + 1; row += 1)
     {
         c_eq = outer[row    ];
-        p0 = c_eq/(9);  // p_se
+        p_0 = c_eq/(9);  // p_se
 
-        values[c_eq     ] = 0.0;
-        values[c_eq +  1] = 0.0;
-        values[c_eq +  2] = 0.0;
-        values[c_eq +  3] = -1.0;
-        values[c_eq +  4] = 0.0;
-        values[c_eq +  5] = 0.0;
-        values[c_eq +  6] = 2.0;
-        values[c_eq +  7] = -1.0;
-        values[c_eq +  8] = 0.0;
+        values[c_eq    ] = 0.0;
+        values[c_eq + 1] = 0.0;
+        values[c_eq + 2] = 0.0;
+        values[c_eq + 3] = -1.0;
+        values[c_eq + 4] = 0.0;
+        values[c_eq + 5] = 0.0;
+        values[c_eq + 6] = 2.0;
+        values[c_eq + 7] = -1.0;
+        values[c_eq + 8] = 0.0;
         rhs[row    ] = 0.0;
     }
     // east boundary
     for (size_t row = (nx - 1) * ny + 1; row < nx * ny - 1; row += 1) 
     {
         c_eq = outer[row    ];
-        p0 = c_eq/(9);  // p_e
+        p_0 = c_eq/(9);  // p_e
 
-        values[c_eq     ] = 0.0;
-        values[c_eq +  1] = 0.0;
-        values[c_eq +  2] = 0.0;
-        values[c_eq +  3] = 0.0;
-        values[c_eq +  4] = -1.0;
-        values[c_eq +  5] = 0.0;
-        values[c_eq +  6] = 0.0;
-        values[c_eq +  7] = 1.0;
-        values[c_eq +  8] = 0.0;
+        values[c_eq    ] = 0.0;
+        values[c_eq + 1] = 0.0;
+        values[c_eq + 2] = 0.0;
+        values[c_eq + 3] = 0.0;
+        values[c_eq + 4] = -1.0;
+        values[c_eq + 5] = 0.0;
+        values[c_eq + 6] = 0.0;
+        values[c_eq + 7] = 1.0;
+        values[c_eq + 8] = 0.0;
         rhs[row    ] = 0.0;
     }
     // north-east corner
     for (size_t row = nx * ny - 1; row < nx * ny; row += 1)
     {
         c_eq = outer[row    ];
-        p0 = c_eq/(9);  // p_ne
+        p_0 = c_eq/(9);  // p_ne
 
-        values[c_eq     ] = 0.0;
-        values[c_eq +  1] = 0.0;
-        values[c_eq +  2] = 0.0;
-        values[c_eq +  3] = 0.0;
-        values[c_eq +  4] = 0.0;
-        values[c_eq +  5] = -1.0;
-        values[c_eq +  6] = 0.0;
-        values[c_eq +  7] = -1.0;
-        values[c_eq +  8] = 2.0;
+        values[c_eq    ] = 0.0;
+        values[c_eq + 1] = 0.0;
+        values[c_eq + 2] = 0.0;
+        values[c_eq + 3] = 0.0;
+        values[c_eq + 4] = 0.0;
+        values[c_eq + 5] = -1.0;
+        values[c_eq + 6] = 0.0;
+        values[c_eq + 7] = -1.0;
+        values[c_eq + 8] = 2.0;
         rhs[row    ] = 0.0;
     }
 

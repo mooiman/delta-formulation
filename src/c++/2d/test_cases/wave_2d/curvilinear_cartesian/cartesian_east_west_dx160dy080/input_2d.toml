@@ -15,11 +15,6 @@ Logging = "None"  # "iterations", "matrix", "pattern"
 [Initial]
     ini_vals      = [0.0, 0.0, 0.0]
     ini_vars      = ["zeta_constant", "u_constant", "v_constant"]
-    gauss_amp = 0.0 # amplitude of the gaussian hump
-    gauss_mu = 0.0    # location of the top of the gaussian hump
-    gauss_sigma = 350.0    # width of the gaussian hump
-
-
 
 [Numerics]
     dt = 30.0                                     # Time step size [s], if dt == 0: then stationary problem
@@ -32,7 +27,7 @@ Logging = "None"  # "iterations", "matrix", "pattern"
     linear_solver       = "bicgstab"  # "bicgstab", "multigrid"
     regularization_init = true
     regularization_iter = false
-    regularization_time = false
+    regularization_time = true
 
 [Output]
     dt_his    = 0.01
