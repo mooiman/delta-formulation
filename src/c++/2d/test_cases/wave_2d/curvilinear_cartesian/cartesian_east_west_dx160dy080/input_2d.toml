@@ -2,15 +2,15 @@ Logging = "None"  # "iterations", "matrix", "pattern"
 
 [Boundary]  # north, east, south, west
     treg = 1800.0                                  # Regularization time boundary signal
-    eps_bc_corr = 1.0e-2
+    eps_bc_corr  = 0.01
     bc_signals   = ["constant", "constant", "constant", "constant"]
     bc_type = ["free_slip", "borsboom", "free_slip", "borsboom"] # Type "borsboom", "no_slip", "free_slip", "mooiman" 
-    bc_vars = ["r", "zeta", "r", "q"]  # "zeta", "q", "r"
-    bc_vals = [0.0, 0.0, 0.0, 1.0]
+    bc_vars = ["r", "q", "r", "zeta"]  # "zeta", "q", "r"
+    bc_vals = [0.0, 1.0, 0.0, 0.0]
 
 [Domain]
-    mesh_file = "geometry/160mx080m_111x6_net.nc"
     bed_level_file = "geometry/160mx080m_111x6_flat1.dep"
+    mesh_file = "geometry/160mx080m_111x6_net.nc"
     
 [Initial]
     ini_vals      = [0.0, 0.0, 0.0]
@@ -20,9 +20,9 @@ Logging = "None"  # "iterations", "matrix", "pattern"
     dt = 30.0                                     # Time step size [s], if dt == 0: then stationary problem
     theta = 0.5                                   # Implicitness factor (0.5 <= theta <= 1.0)
     c_psi               = 4.0
-    iter_max            = 25  # Maximum number of non-linear iterations
-    eps_newton          = 1e-12
-    eps_bicgstab        = 1e-12
+    iter_max            = 25  # Maximum number of nonlinear iterations
+    eps_newton          = 1.0e-12
+    eps_bicgstab        = 1.0e-12
     eps_abs_function    = 0.01
     linear_solver       = "bicgstab"  # "bicgstab", "multigrid"
     regularization_init = true
@@ -49,4 +49,4 @@ Logging = "None"  # "iterations", "matrix", "pattern"
 [Time]
     tunit = "h" # "m" # "h" # "d"
     tstart = 0.0
-    tstop  = 6.0
+    tstop  = 2.0

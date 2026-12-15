@@ -1,27 +1,36 @@
 # Logging = "matrix"  # "iterations", "matrix"
 
-[Domain]
-    mesh_file = "geometry/12x6_net.nc"
-    bed_level_file = "geometry/12x6_flat10.dep"
-    
-[Time]
-    tstart = 0.0                                  # Start time [s]
-    tstop = 5400.0                                # End time [s]
-        
-[Initial]
-    ini_vals      = [0.0, 0.0, 0.0]
-    ini_vars      = ["zeta_constant", "u_constant", "v_constant"]
-    gauss_amp = 0.1 # amplitude of the gaussian hump
-    gauss_mu = 0.0    # location of the top of the gaussian hump
-    gauss_sigma = 350.0    # width of the gaussian hump
-
 [Boundary] # north, east, south, west
-    bc_type = ["free_slip", "borsboom", "free_slip", "borsboom"] # Type "borsboom", "no_slip", "free_slip", "mooiman" 
-    bc_vars = ["-", "zeta", "-", "q"]
-    bc_vals = [0.0, 0.0, 0.0, 4.0]
     treg = 150.0                                  # Regularization time boundary signal
     eps_bc_corr = 1.0e-2
+    bc_signals = ["constant", "constant", "constant", "constant"]
+    bc_type = ["free_slip", "borsboom", "free_slip", "borsboom"] # Type "borsboom", "no_slip", "free_slip", "mooiman" 
+    bc_vars = ["r", "zeta", "r", "q"]
+    bc_vals = [0.0, 0.0, 0.0, 4.0]
 
+[Domain]
+    bed_level_file = "geometry/12x6_flat10.dep"
+    mesh_file = "geometry/12x6_net.nc"
+    
+[Initial]
+    ini_vals      = [0.1, 0.0, 0.0]
+    ini_vars      = ["zeta_constant", "u_constant", "v_constant"]
+
+[Numerics]
+    dt = 1.0                                      # Time step size [s], if dt == 0: then stationary problem
+    iter_max = 25                                 # Maximum number of nonlinear iterations
+    theta = 0.5                                   # Implicitness factor (0.5 <= theta <= 1.0)
+    eps_newton = 1.0e-12
+    eps_bicgstab = 1.0e-6
+    regularization_init = false
+    regularization_iter = false
+    regularization_time = false
+
+[Output]
+    dt_his = 0.01   # [s]
+    dt_map = 30.0   # [s] 
+    dt_screen = 300.0   # [s] 
+    
 [Physics]
     g = 10.0                                      # Gravitational acceleration
     do_continuity = true                          # continuity equation
@@ -33,16 +42,8 @@
     viscosity = 0.01
     chezy_coefficient = 50.0                      # Chezy coefficient
 
-[Numerics]
-    dt = 1.0                                      # Time step size [s], if dt == 0: then stationary problem
-    iter_max = 25                                 # Maximum number of nonlinear iterations
-    theta = 0.5                                   # Implicitness factor (0.5 <= theta <= 1.0)
-    regularization_init = false
-    regularization_iter = false
-    regularization_time = false
-    eps_newton = 1.0e-12
-    eps_bicgstab = 1.0e-6
-
-[Output]
-    dt_his = 0.01   # [s]
-    dt_map = 30.0   # [s] 
+[Time]
+    tunit = "h"
+    tstart = 0.0                                  # Start time [s]
+    tstop = 1.5                                # End time [s]
+        

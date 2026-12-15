@@ -3,9 +3,10 @@ Logging = "None"  # "iterations", "matrix", "pattern"
 [Boundary]  # north, east, south, west
     treg         = 1800.0  # Regularization time boundary signal
     eps_bc_corr  = 0.01
+    bc_signals   = ["constant", "constant", "constant", "constant"]
     bc_type      = ["free_slip", "borsboom", "free_slip", "borsboom"]  # Type "free_slip", "no_slip", "borsboom", "mooiman"  
     bc_vars      = ["r", "zeta", "r", "q"]
-    bc_vals      = [0.0, 0.0, 0.0, 1.25]
+    bc_vals      = [0.0, 0.0, 0.0, 1.0]
 
 [Domain]
     bed_level_file = "geometry/160mx080m_111x6_flat4.dep"
@@ -14,13 +15,6 @@ Logging = "None"  # "iterations", "matrix", "pattern"
 [Initial]
     ini_vals      = [0.0, 0.0, 0.0]
     ini_vars      = ["zeta_constant", "u_constant", "v_constant"]
-    gauss_amp     = 0.0
-    gauss_mu      = 0.0
-    gauss_mu_x    = 0.0
-    gauss_mu_y    = 0.0
-    gauss_sigma   = 350.0
-    gauss_sigma_x = 350.0
-    gauss_sigma_y = 350.0
 
 [Numerics]
     dt                  = 20.0  # Time step size [s], if dt == 0: then stationary problem
@@ -29,7 +23,7 @@ Logging = "None"  # "iterations", "matrix", "pattern"
     iter_max            = 25  # Maximum number of nonlinear iterations
     eps_newton          = 1.0e-12
     eps_bicgstab        = 1.0e-12
-    eps_abs_function    = 0.02
+    eps_abs_function    = 0.01
     linear_solver       = "bicgstab"  # "bicgstab", "multigrid"
     regularization_init = true
     regularization_iter = false
@@ -41,16 +35,18 @@ Logging = "None"  # "iterations", "matrix", "pattern"
     dt_screen = 300.0
 
 [Physics]
+    g = 10.0                                      # Gravitational acceleration
     do_linear_waves     = true
     do_continuity       = true
     do_q_equation       = true
     do_r_equation       = true
     do_convection       = true
-    do_bed_shear_stress = false
+    do_bed_shear_stress = true
     do_viscosity        = true
     chezy_coefficient   = 50.0
-    viscosity           = 1000.0
+    viscosity           = 500.0
 
 [Time]
+    tunit = "h"
     tstart = 0.0
-    tstop  = 43200.0  # 43200.0
+    tstop  = 2.0  # 43200.0

@@ -9,15 +9,12 @@
     bc_vals      = [0.0, 0.0, 0.0, 4.0]
 
 [Domain]
-    mesh_file = "geometry/test_net.nc"
     bed_level_file = "geometry/test_flat10.dep"
+    mesh_file = "geometry/test_net.nc"
     
 [Initial]
-    ini_vals      = [0.0, 0.0, 0.0]
+    ini_vals      = [0.1, 0.0, 0.0]
     ini_vars      = ["zeta_constant", "u_constant", "v_constant"]
-    gauss_amp = 0.0 # amplitude of the gaussian hump
-    gauss_mu = 0.0    # location of the top of the gaussian hump
-    gauss_sigma = 350.0    # width of the gaussian hump
 
 [Numerics]
     dt = 1.0                                      # Time step size [s], if dt == 0: then stationary problem
@@ -50,4 +47,3 @@
     tunit = "h" # "m" # "h" # "d"
     tstart = 0.0                                  # Start time [s]
     tstop = 1.5                                   # End time [s]
-        
