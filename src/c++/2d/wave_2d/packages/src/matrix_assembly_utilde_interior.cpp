@@ -62,11 +62,14 @@
 //==============================================================================
 
 int utilde_interior_matrix(double* values, size_t row, size_t c_eq, Eigen::VectorXd& rhs, 
-    double psi_11, double psi_22, struct _grid_metric & metric)
+    double psi_11_in, double psi_22_in, struct _grid_metric & metric)
 {
     size_t ny = metric.ny;
     std::vector<double> x = metric.x;
     std::vector<double> y = metric.y;
+
+    double psi_11 = -psi_11_in;
+    double psi_22 = -psi_22_in;
 
     size_t p_0 = c_eq/(9);  // node number;  // centre of discretization molecule
     // if node number is south or north boundary point, exit the function
@@ -109,6 +112,7 @@ int utilde_interior_matrix(double* values, size_t row, size_t c_eq, Eigen::Vecto
     x_pol = scv_nodes(3, x[p_0], x[p_n], x[p_nw], x[p_w]);
     y_pol = scv_nodes(3, y[p_0], y[p_n], y[p_nw], y[p_w]);
     double scv_area_3 = polygon_area(x_pol, y_pol);
+
     //==============================================================================
     // 
     //  \int_\Omega utilde 

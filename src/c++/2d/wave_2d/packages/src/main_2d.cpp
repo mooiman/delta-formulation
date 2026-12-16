@@ -22,28 +22,29 @@
 
 #define NOMINMAX 
 #define _USE_MATH_DEFINES
+#include <vector>
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <iostream>
+#include <fstream>
+#include <sstream>
 #include <ctime>
 #include <cstdlib>
 #include <filesystem>
 #include <format>
-#include <fstream>
 #include <iomanip>      // std::setprecision
-#include <iostream>
 #include <string>
 #include <thread>
-#include <vector>
 
-#include <toml.h>
-#include <include/KDtree.hpp>
-// for BiCGstab  solver
+// for bicgstab  solver
 //#include <Eigen/Dense>
 //#include <Eigen/IterativeLinearSolvers>
 #include <Eigen/Sparse>
 #include <Eigen/Core>
+#include <include/KDtree.hpp>
+#include <toml.h>
 
 #if defined(MULTIGRID)
 // for Algebraic Multigrid solver
@@ -85,7 +86,7 @@ AMGCL_USE_EIGEN_VECTORS_WITH_BUILTIN_BACKEND()
 #include "viscosity.h"
 
 void GetArguments(long argc, char** argv, std::filesystem::path & file_name);
-inline size_t main_idx(size_t i, size_t j, size_t ny);
+inline size_t p_indx(size_t i, size_t j, size_t ny);
 int write_used_input(struct _data_input data, std::ofstream & log_file);
 int set_his_values(std::vector<_ObservationPoint>& obs_points, std::vector<double> & array, std::vector<double>& his_values);
 
@@ -103,7 +104,6 @@ std::string compileDateTime()
     return str1 + "-" + str2 + "-" + str3 + " " + __TIME__;
 }
 
-
 // Solve the linear wave equation
 // Continuity equation: d(h)/dt + d(q)/dx = 0
 // Momentum equation  : d(q)/dt + gh d(zeta)/dx + convection + bed_shear_stress - diffusivity = 0
@@ -112,9 +112,9 @@ std::string compileDateTime()
 int main(int argc, char *argv[])
 {
     bool stationary = false;
-    int solver_iterations = -1;
     std::filesystem::path toml_file_name("---not-defined---");
     int status = -1;
+    int solver_iterations = -1;
 
     int BC_NORTH = 0;
     int BC_EAST = 1;
@@ -419,13 +419,13 @@ int main(int argc, char *argv[])
     status = write_used_input(input_data, log_file);
     log_file << "=======================================================" << std::endl;
 
-    // Copy input data to loccal data
+    // Copy input data to local data
     std::string logging = input_data.log.logging;
 
     double eps_bc_corr = input_data.boundary.eps_bc_corr;
     double treg = input_data.boundary.treg;
-    std::vector<std::string> bc_type = input_data.boundary.bc_type;
     std::vector<std::string> bc_signals = input_data.boundary.bc_signals;
+    std::vector<std::string> bc_type = input_data.boundary.bc_type;
     std::vector<std::string> bc_vars = input_data.boundary.bc_vars;
     std::vector<double> bc_vals = input_data.boundary.bc_vals;
 
@@ -596,8 +596,8 @@ int main(int argc, char *argv[])
             regularization->given_function(visc_reg, psi_visc_11, psi_visc_22, visc_given, c_psi, metric, log_file);
             for (size_t i = 0; i < visc_reg.size(); ++i)
             {
-                visc_11[i] = visc_given[i] + visc_reg[i];
-                visc_22[i] = visc_given[i] + visc_reg[i];
+                visc_11[i] = visc_reg[i] + std::abs(psi_visc_11[i]);
+                visc_22[i] = visc_reg[i] + std::abs(psi_visc_22[i]);
             }
         }
         STOP_TIMER(Regularization_init);
@@ -780,11 +780,11 @@ int main(int argc, char *argv[])
         {
             for (size_t j = 1; j < ny - 1; ++j)  // skip nodes at boundaries
             {
-                size_t k1 = main_idx(i - 1, j    , ny);
-                size_t k3 = main_idx(i    , j - 1, ny);
-                size_t k4 = main_idx(i    , j    , ny);
-                size_t k5 = main_idx(i    , j + 1, ny);
-                size_t k7 = main_idx(i + 1, j    , ny);
+                size_t k1 = p_indx(i - 1, j    , ny);
+                size_t k3 = p_indx(i    , j - 1, ny);
+                size_t k4 = p_indx(i    , j    , ny);
+                size_t k5 = p_indx(i    , j + 1, ny);
+                size_t k7 = p_indx(i + 1, j    , ny);
 
                 double speed = (std::sqrt(u[k4] * u[k4] + v[k4] * v[k4]));
                 double dx_dxi = 0.5 * (x[k7] - x[k4]) + 0.5 * (x[k4] - x[k1]);
@@ -811,7 +811,6 @@ int main(int argc, char *argv[])
     }
 
     STOP_TIMER(Writing map-file);
-
     // End define map file
     ////////////////////////////////////////////////////////////////////////////
     // Create time history file
@@ -985,7 +984,6 @@ int main(int argc, char *argv[])
         std::chrono::duration<int, std::milli> timespan(3000);
         std::this_thread::sleep_for(timespan);
         //std::cin.ignore();
-        std::cout << std::endl;
     }
     if (logging == "pattern")
     {
@@ -1035,10 +1033,10 @@ int main(int argc, char *argv[])
 
         // Constant boundary condition over whole boundary
         std::vector<double> bc(4, 0.0);
-        double h_north = 0.5 * (hn[main_idx(1, ny-1, ny)] + hn[main_idx(nx-1, ny-1, ny)]);
-        double h_east  = 0.5 * (hn[main_idx(nx-1, 1, ny)] + hn[main_idx(nx-1, ny-1, ny)]);
-        double h_south = 0.5 * (hn[main_idx(1, 1, ny)] + hn[main_idx(nx-1, 1, ny)]);
-        double h_west  = 0.5 * (hn[main_idx(1, 1, ny)] + hn[main_idx(1, ny-1, ny)]);
+        double h_north = 0.5 * (hn[p_indx(1, ny-1, ny)] + hn[p_indx(nx-1, ny-1, ny)]);
+        double h_east  = 0.5 * (hn[p_indx(nx-1, 1, ny)] + hn[p_indx(nx-1, ny-1, ny)]);
+        double h_south = 0.5 * (hn[p_indx(1, 1, ny)] + hn[p_indx(nx-1, 1, ny)]);
+        double h_west  = 0.5 * (hn[p_indx(1, 1, ny)] + hn[p_indx(1, ny-1, ny)]);
         boundary_condition(bc[BC_NORTH], bc_vals[BC_NORTH], bc_vars[BC_NORTH], bc_signals[BC_NORTH], time, treg, h_north, ini_vals);
         boundary_condition(bc[BC_EAST ], bc_vals[BC_EAST ], bc_vars[BC_EAST ], bc_signals[BC_EAST] , time, treg, h_east , ini_vals);
         boundary_condition(bc[BC_SOUTH], bc_vals[BC_SOUTH], bc_vars[BC_SOUTH], bc_signals[BC_SOUTH], time, treg, h_south, ini_vals);
@@ -1056,8 +1054,8 @@ int main(int argc, char *argv[])
                 //regularization->artificial_viscosity_eta(psi_visc_22, hp, rp, zb, c_psi, metric, log_file);
                 for (size_t i = 0; i < nxny; ++i)
                 {
-                    visc_11[i] = visc_reg[i] + psi_visc_11[i];
-                    visc_22[i] = visc_reg[i] + psi_visc_22[i];
+                    visc_11[i] = visc_reg[i] + std::abs(psi_visc_11[i]);
+                    visc_22[i] = visc_reg[i] + std::abs(psi_visc_22[i]);
                 }
                 STOP_TIMER(Regularization_time_loop);
             }
@@ -1079,15 +1077,15 @@ int main(int argc, char *argv[])
                 START_TIMER(Regularization_iter_loop);
                 if (do_viscosity)
                 {
-                    //regularization->artificial_viscosity_xi (psi_visc_11, hp, qp, zb, c_psi, metric, log_file);
-                    //regularization->artificial_viscosity_eta(psi_visc_22, hp, rp, zb, c_psi, metric, log_file);
+                    regularization->artificial_viscosity_xi (psi_visc_11, htheta, qtheta, zb, c_psi, metric, log_file);
+                    regularization->artificial_viscosity_eta(psi_visc_22, htheta, rtheta, zb, c_psi, metric, log_file);
 
                     //regularization->artificial_viscosity(psi_visc_11, hp, qp, rp, zb, c_psi, metric, log_file);
                     //regularization->artificial_viscosity(psi_visc_22, hp, qp, rp, zb, c_psi, metric, log_file);
                     for (size_t i = 0; i < nxny; ++i)
                     {
-                        visc_11[i] = visc_reg[i] + psi_visc_11[i];
-                        visc_22[i] = visc_reg[i] + psi_visc_22[i];
+                        visc_11[i] = visc_reg[i] + std::abs(psi_visc_11[i]);
+                        visc_22[i] = visc_reg[i] + std::abs(psi_visc_22[i]);
                     }
                 }
                 STOP_TIMER(Regularization_iter_loop);
@@ -1432,7 +1430,7 @@ int main(int argc, char *argv[])
             {
                 for (size_t j = 0; j < ny; ++j)
                 {
-                    k = main_idx(i, j ,ny);
+                    k = p_indx(i, j ,ny);
                     // needed for postprocessing
                     hp[k] += solution[3 * k];
                     qp[k] += solution[3 * k + 1];
@@ -1470,21 +1468,6 @@ int main(int argc, char *argv[])
                 log_file << "=======================================================" << std::endl;
             }
             used_lin_solv_iter = std::max(used_lin_solv_iter, (int)solver.iterations());
-            if (regularization_iter)
-            {
-                START_TIMER(Regularization_iter_loop);
-                //for (size_t i = 0; i < nr_nodes; ++i)
-                //{
-                //    u[i] = qp[i] / hp[i];
-                //}
-                //(void)regular->first_derivative(psi, visc_reg, u, dx);
-                STOP_TIMER(Regularization_iter_loop);
-                //for (size_t i = 0; i < nr_nodes; ++i)
-                //{
-                    //visc[i] = visc_reg[i] * std::abs(psi[i]);
-                    //pe[i] = qp[i] / hp[i] * dx / visc[i];
-                //}
-            }
             if (dh_max < eps_newton && dq_max < eps_newton && dr_max < eps_newton)
             {
                 break;
@@ -1590,11 +1573,11 @@ int main(int argc, char *argv[])
                 {
                     for (size_t j = 1; j < ny - 1; ++j)  // skip nodes at boundaries
                     {
-                        size_t k1 = main_idx(i - 1, j    , ny);
-                        size_t k3 = main_idx(i    , j - 1, ny);
-                        size_t k4 = main_idx(i    , j    , ny);
-                        size_t k5 = main_idx(i    , j + 1, ny);
-                        size_t k7 = main_idx(i + 1, j    , ny);
+                        size_t k1 = p_indx(i - 1, j    , ny);
+                        size_t k3 = p_indx(i    , j - 1, ny);
+                        size_t k4 = p_indx(i    , j    , ny);
+                        size_t k5 = p_indx(i    , j + 1, ny);
+                        size_t k7 = p_indx(i + 1, j    , ny);
 
                         double speed = (std::sqrt(u[k4] * u[k4] + v[k4] * v[k4]));
                         double dx_dxi = 0.5 * (x[k7] - x[k4]) + 0.5 * (x[k4] - x[k1]);
@@ -1741,7 +1724,7 @@ int main(int argc, char *argv[])
     std::this_thread::sleep_for(timespan);
     return 0;
 }
-inline size_t main_idx(size_t i, size_t j, size_t ny)
+inline size_t p_indx(size_t i, size_t j, size_t ny)
 {
     return i * ny + j;
 }

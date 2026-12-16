@@ -110,15 +110,15 @@ void REGULARIZATION::given_function(
             size_t p_0  = p_index(i, j    , ny);
             size_t p_n  = p_index(i, j + 1, ny);
             size_t p_nn = p_index(i, j + 2, ny);
+            Du0_xixi  [p_0] = Du0_xixi  [p_n];
             Du0_etaeta[p_0] = Du0_etaeta[p_n];
-            Du0_etaeta[p_n] = Du0_etaeta[p_n];
 
             j = ny - 1;
             p_0         = p_index(i, j    , ny);
             size_t p_s  = p_index(i, j - 1, ny);
             size_t p_ss = p_index(i, j - 2, ny);
+            Du0_xixi  [p_0] = Du0_xixi  [p_s];
             Du0_etaeta[p_0] = Du0_etaeta[p_s];
-            Du0_etaeta[p_s] = Du0_etaeta[p_s];
         }
         for (size_t j = 0; j < ny; ++j)  // west and east boundary
         {
@@ -126,15 +126,15 @@ void REGULARIZATION::given_function(
             size_t p_0  = p_index(i    , j, ny);
             size_t p_e  = p_index(i + 1, j, ny);
             size_t p_ee = p_index(i + 2, j, ny);
-            Du0_xixi[p_0] = Du0_xixi[p_e];
-            Du0_xixi[p_e] = Du0_xixi[p_e];
+            Du0_xixi  [p_0] = Du0_xixi  [p_e];
+            Du0_etaeta[p_0] = Du0_etaeta[p_e];
 
             i = nx - 1;
             p_0         = p_index(i    , j, ny);
             size_t p_w  = p_index(i - 1, j, ny);
             size_t p_ww = p_index(i - 2, j, ny);
-            Du0_xixi[p_0] = Du0_xixi[p_w];
-            Du0_xixi[p_w] = Du0_xixi[p_w];
+            Du0_xixi  [p_0] = Du0_xixi  [p_w];
+            Du0_etaeta[p_0] = Du0_etaeta[p_w];
         }
 
 //------------------------------------------------------------------------------
@@ -142,10 +142,10 @@ void REGULARIZATION::given_function(
 //------------------------------------------------------------------------------
         for (size_t i = 0; i < nxny; ++i)
         {
-            //psi_11[i] = -c_psi * metric.dx_dxi[i]  * metric.dx_dxi[i]  * eq8[i];
-            //psi_22[i] = -c_psi * metric.dy_deta[i] * metric.dy_deta[i] * eq8[i];
-            psi_11[i] = -c_psi * eq8[i];
-            psi_22[i] = -c_psi * eq8[i];
+            //psi_11[i] = c_psi * metric.dx_dxi[i]  * metric.dx_dxi[i]  * eq8[i];
+            //psi_22[i] = c_psi * metric.dy_deta[i] * metric.dy_deta[i] * eq8[i];
+            psi_11[i] = c_psi * eq8[i];
+            psi_22[i] = c_psi * eq8[i];
         }
 //------------------------------------------------------------------------------
         u0 = *(this->solve_eq7(metric, psi_11, psi_22, u_giv_in, log_file));
@@ -360,17 +360,17 @@ void REGULARIZATION::artificial_viscosity_xi(std::vector<double>& psi,
         size_t p_0  = p_index(i    , j, ny);
         size_t p_e  = p_index(i + 1, j, ny);
         size_t p_ee = p_index(i + 2, j, ny);
-        h_xixi[p_0] = 2. * h_xixi[p_e] - h_xixi[p_ee];
-        q_xixi[p_0] = 2. * q_xixi[p_e] - q_xixi[p_ee];
-        s_xixi[p_0] = 2. * s_xixi[p_e] - s_xixi[p_ee];
+        h_xixi[p_0] = 2. * h_xixi[p_e] - h_xixi[p_e];
+        q_xixi[p_0] = 2. * q_xixi[p_e] - q_xixi[p_e];
+        s_xixi[p_0] = 2. * s_xixi[p_e] - s_xixi[p_e];
 
         i = nx - 1;
         p_0         = p_index(i    , j, ny);
         size_t p_w  = p_index(i - 1, j, ny);
         size_t p_ww = p_index(i - 2, j, ny);
-        h_xixi[p_0] = 2. * h_xixi[p_w] - h_xixi[p_ww];
-        q_xixi[p_0] = 2. * q_xixi[p_w] - q_xixi[p_ww];
-        s_xixi[p_0] = 2. * s_xixi[p_w] - s_xixi[p_ww];
+        h_xixi[p_0] = 2. * h_xixi[p_w] - h_xixi[p_w];
+        q_xixi[p_0] = 2. * q_xixi[p_w] - q_xixi[p_w];
+        s_xixi[p_0] = 2. * s_xixi[p_w] - s_xixi[p_w];
     }
 
     // eq. 18
@@ -394,10 +394,10 @@ void REGULARIZATION::artificial_viscosity_xi(std::vector<double>& psi,
             A.coeffRef(p_0, p_0) = m_mass[1] + 2. * c_error;
             A.coeffRef(p_0, p_e) = m_mass[2] - c_error;
 
-            hbar_im14 = 0.25 * (h[p_w] + 3. * h[p_0]);
-            hbar_ip14 = 0.25 * (h[p_e] + 3. * h[p_0]);
-            qbar_im14 = 0.25 * (q[p_w] + 3. * q[p_0]);
-            qbar_ip14 = 0.25 * (q[p_e] + 3. * q[p_0]);
+            hbar_im14 = 0.25 * (h[p_0] + 3. * h[p_0]);
+            hbar_ip14 = 0.25 * (h[p_0] + 3. * h[p_0]);
+            qbar_im14 = 0.25 * (q[p_0] + 3. * q[p_0]);
+            qbar_ip14 = 0.25 * (q[p_0] + 3. * q[p_0]);
 
             rhs[p_0] = c_E * metric.dx_dxi[p_0] * (
                   0.0625 * std::sqrt(m_g / hbar_im14) * std::abs(s_xixi[p_0])
@@ -521,17 +521,17 @@ void REGULARIZATION::artificial_viscosity_eta(std::vector<double>& psi,
         size_t p_0  = p_index(i, j    , ny);
         size_t p_n  = p_index(i, j + 1, ny);
         size_t p_nn = p_index(i, j + 2, ny);
-        h_etaeta[p_0] = 2. * h_etaeta[p_n] - h_etaeta[p_nn];
-        r_etaeta[p_0] = 2. * r_etaeta[p_n] - r_etaeta[p_nn];
-        s_etaeta[p_0] = 2. * s_etaeta[p_n] - s_etaeta[p_nn];
+        h_etaeta[p_0] = 2. * h_etaeta[p_n] - h_etaeta[p_n];
+        r_etaeta[p_0] = 2. * r_etaeta[p_n] - r_etaeta[p_n];
+        s_etaeta[p_0] = 2. * s_etaeta[p_n] - s_etaeta[p_n];
 
         j = ny - 1;
         p_0         = p_index(i, j    , ny);
         size_t p_s  = p_index(i, j - 1, ny);
         size_t p_ss = p_index(i, j - 2, ny);
-        h_etaeta[p_0] = 2. * h_etaeta[p_s] - h_etaeta[p_ss];
-        r_etaeta[p_0] = 2. * r_etaeta[p_s] - r_etaeta[p_ss];
-        s_etaeta[p_0] = 2. * s_etaeta[p_s] - s_etaeta[p_ss];
+        h_etaeta[p_0] = 2. * h_etaeta[p_s] - h_etaeta[p_s];
+        r_etaeta[p_0] = 2. * r_etaeta[p_s] - r_etaeta[p_s];
+        s_etaeta[p_0] = 2. * s_etaeta[p_s] - s_etaeta[p_s];
     }
 
     // eq. 18
@@ -554,10 +554,10 @@ void REGULARIZATION::artificial_viscosity_eta(std::vector<double>& psi,
             A.coeffRef(p_0, p_0) = m_mass[1] + 2. * c_error;
             A.coeffRef(p_0, p_n) = m_mass[2] - c_error;
 
-            hbar_jm14 = 0.25 * (h[p_s] + 3. * h[p_0]);
-            hbar_jp14 = 0.25 * (h[p_n] + 3. * h[p_0]);
-            rbar_jm14 = 0.25 * (r[p_s] + 3. * r[p_0]);
-            rbar_jp14 = 0.25 * (r[p_n] + 3. * r[p_0]);
+            hbar_jm14 = 0.25 * (h[p_0] + 3. * h[p_0]);
+            hbar_jp14 = 0.25 * (h[p_0] + 3. * h[p_0]);
+            rbar_jm14 = 0.25 * (r[p_0] + 3. * r[p_0]);
+            rbar_jp14 = 0.25 * (r[p_0] + 3. * r[p_0]);
 
             rhs[p_0] = c_E * metric.dy_deta[p_0] * (
                   0.0625 * std::sqrt(m_g / hbar_jm14) * std::abs(s_etaeta[p_0])
@@ -760,7 +760,7 @@ std::unique_ptr<std::vector<double>> REGULARIZATION::solve_eq7(struct _grid_metr
            u_giv, (double) 1.0, metric);
     }
 
-    if (m_logging == "pattern")
+    if (m_logging == "matrix_eq7")
     {
         std::string header_text = "=== Matrix eq7 ========================================";
         log_file << std::showpos << std::setprecision(3) << std::scientific;
@@ -907,7 +907,6 @@ std::unique_ptr<std::vector<double>>  REGULARIZATION::solve_eq8(struct _grid_met
         size_t p_w  = p_0 - ny    ;
         size_t p_nw = p_0 - ny + 1;
         size_t p_s  = p_0 - 1;
-        size_t p_0  = p_0    ;
         size_t p_n  = p_0 + 1;
         size_t p_se = p_0 + ny - 1;
         size_t p_e  = p_0 + ny    ;
@@ -923,15 +922,15 @@ std::unique_ptr<std::vector<double>>  REGULARIZATION::solve_eq8(struct _grid_met
         values[c_eq + 7] = m_mass[2] * m_mass[1] - 4.0/6.0 * c_error;
         values[c_eq + 8] = m_mass[2] * m_mass[2] - 1.0/6.0 * c_error;
 
-        rhs[row]  =  1./64. * (u0_xixi[p_sw] + u0_etaeta[p_sw]);
-        rhs[row] +=  6./64. * (u0_xixi[p_w ] + u0_etaeta[p_w ]);
-        rhs[row] +=  1./64. * (u0_xixi[p_nw] + u0_etaeta[p_nw]);
-        rhs[row] +=  6./64. * (u0_xixi[p_s ] + u0_etaeta[p_s ]);
-        rhs[row] += 36./64. * (u0_xixi[p_0 ] + u0_etaeta[p_0 ]);
-        rhs[row] +=  6./64. * (u0_xixi[p_n ] + u0_etaeta[p_n ]);
-        rhs[row] +=  1./64. * (u0_xixi[p_se] + u0_etaeta[p_se]);
-        rhs[row] +=  6./64. * (u0_xixi[p_e ] + u0_etaeta[p_e ]);
-        rhs[row] +=  1./64. * (u0_xixi[p_ne] + u0_etaeta[p_ne]);
+        rhs[row]  = m_mass[0] * m_mass[0] * (u0_xixi[p_sw] + u0_etaeta[p_sw]);
+        rhs[row] += m_mass[0] * m_mass[1] * (u0_xixi[p_w ] + u0_etaeta[p_w ]);
+        rhs[row] += m_mass[0] * m_mass[2] * (u0_xixi[p_nw] + u0_etaeta[p_nw]);
+        rhs[row] += m_mass[1] * m_mass[0] * (u0_xixi[p_s ] + u0_etaeta[p_s ]);
+        rhs[row] += m_mass[1] * m_mass[1] * (u0_xixi[p_0 ] + u0_etaeta[p_0 ]);
+        rhs[row] += m_mass[1] * m_mass[2] * (u0_xixi[p_n ] + u0_etaeta[p_n ]);
+        rhs[row] += m_mass[2] * m_mass[0] * (u0_xixi[p_se] + u0_etaeta[p_se]);
+        rhs[row] += m_mass[2] * m_mass[1] * (u0_xixi[p_e ] + u0_etaeta[p_e ]);
+        rhs[row] += m_mass[2] * m_mass[2] * (u0_xixi[p_ne] + u0_etaeta[p_ne]);
         rhs[row] = std::abs(rhs[p_0]);
     }
     // south-east corner

@@ -61,7 +61,8 @@ int reg_boundary_north_utilde(double* values, size_t row, size_t c_eq, Eigen::Ve
 {
     size_t ny = metric.ny;
 
-    size_t p_5 = c_eq/(9);  // node number of boundary point, ie north point of molecule
+    size_t p_5 = c_eq/(9);  // node number of boundary point, ie north point of molecule (p_5)
+
     size_t p_4 = p_5 - 1;
     size_t p_3 = p_5 - 2;
     size_t p_0 = p_5 - ny - 2;
@@ -70,10 +71,6 @@ int reg_boundary_north_utilde(double* values, size_t row, size_t c_eq, Eigen::Ve
     size_t p_6 = p_5 + ny - 2;
     size_t p_7 = p_5 + ny - 1;
     size_t p_8 = p_5 + ny;
-
-    size_t col_b  = c_eq + 5 * 1;
-    size_t col_s  = c_eq + 4 * 1;
-    size_t col_ss = c_eq + 3 * 1;
 
     // Contribution Delta h
     values[c_eq     ] = 0.0;
@@ -93,7 +90,7 @@ int reg_boundary_east_utilde(double* values, size_t row, size_t c_eq, Eigen::Vec
     std::vector<double>& u_giv, double psi_11, double psi_22, 
     double theta, struct _grid_metric & metric)
 {
-    size_t p_0 = c_eq/(9);  // p_e
+    size_t p_0 = c_eq/(9);  // p_e = p_7
 
     values[c_eq     ] = 0.0;
     values[c_eq +  1] = 0.0;
@@ -131,7 +128,7 @@ int reg_boundary_west_utilde(double* values, size_t row, size_t c_eq, Eigen::Vec
     std::vector<double>& u_giv, double psi_11, double psi_22, 
     double theta, struct _grid_metric & metric)
 {
-    size_t p_0 = c_eq/(9);  // p_w
+    size_t p_0 = c_eq/(9);  // p_w = p_1
 
     values[c_eq     ] = 0.0;
     values[c_eq +  1] = -1.0;

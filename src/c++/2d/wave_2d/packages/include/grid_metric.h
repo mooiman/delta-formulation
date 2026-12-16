@@ -41,6 +41,7 @@ struct _grid_metric {
     std::vector<double> ddy_dxi2;
     std::vector<double> ddx_deta2; 
     std::vector<double> ddy_deta2; 
+    std::vector<double> detJ; 
 };
 int grid_metric(struct _grid_metric & metric); 
 inline size_t idx(size_t i, size_t j, size_t ny_in);
