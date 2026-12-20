@@ -625,7 +625,6 @@ int boundary_north(double* values, size_t row, size_t c_eq, size_t q_eq, size_t 
         if (do_bed_shear_stress)
         {
             // North boundary bed shear stress
-
             double cf_w = w_nat[0] * cf[p_2] + w_nat[1] * cf[p_1] + w_nat[2] * cf[p_0];  // west of boundary location
             double cf_b = w_nat[0] * cf[p_5] + w_nat[1] * cf[p_4] + w_nat[2] * cf[p_3];
             double cf_e = w_nat[0] * cf[p_8] + w_nat[1] * cf[p_7] + w_nat[2] * cf[p_6];  // east of boundary location
@@ -1119,10 +1118,6 @@ int boundary_east(double* values, size_t row, size_t c_eq, size_t q_eq, size_t r
         double hn_b = w_nat[0] * hn[p_7] + w_nat[1] * hn[p_4] + w_nat[2] * hn[p_1];
         double hn_s = w_nat[0] * hn[p_6] + w_nat[1] * hn[p_3] + w_nat[2] * hn[p_0];
 
-        double dqdx_n = qtheta[p_8] - qtheta[p_5];
-        double dqdx_b = qtheta[p_7] - qtheta[p_4];
-        double dqdx_s = qtheta[p_6] - qtheta[p_3];
-
         double qp_n = w_nat[0] * qp[p_8] + w_nat[1] * qp[p_5] + w_nat[2] * qp[p_2];
         double qp_b = w_nat[0] * qp[p_7] + w_nat[1] * qp[p_4] + w_nat[2] * qp[p_1];
         double qp_s = w_nat[0] * qp[p_6] + w_nat[1] * qp[p_3] + w_nat[2] * qp[p_0];
@@ -1142,6 +1137,10 @@ int boundary_east(double* values, size_t row, size_t c_eq, size_t q_eq, size_t r
         double rtheta_n = w_nat[0] * rtheta[p_8] + w_nat[1] * rtheta[p_5] + w_nat[2] * rtheta[p_2];  // north of boundary location
         double rtheta_b = w_nat[0] * rtheta[p_7] + w_nat[1] * rtheta[p_4] + w_nat[2] * rtheta[p_1];
         double rtheta_s = w_nat[0] * rtheta[p_6] + w_nat[1] * rtheta[p_3] + w_nat[2] * rtheta[p_0];  // south of boundary location
+
+        double dqdx_n = qtheta[p_8] - qtheta[p_5];
+        double dqdx_b = qtheta[p_7] - qtheta[p_4];
+        double dqdx_s = qtheta[p_6] - qtheta[p_3];
 
         double dzetadx_n = htheta[p_8] + zb[p_8] - htheta[p_5] - zb[p_5];
         double dzetadx_b = htheta[p_7] + zb[p_7] - htheta[p_4] - zb[p_4];
@@ -1302,10 +1301,10 @@ int boundary_east(double* values, size_t row, size_t c_eq, size_t q_eq, size_t r
         if (do_bed_shear_stress)
         {
             // East boundary bed shear stress
+            double cf_n = w_nat[0] * cf[p_8] + w_nat[1] * cf[p_5] + w_nat[2] * cf[p_2];  // north of boundary location
+            double cf_b = w_nat[0] * cf[p_7] + w_nat[1] * cf[p_4] + w_nat[2] * cf[p_1];
+            double cf_s = w_nat[0] * cf[p_6] + w_nat[1] * cf[p_3] + w_nat[2] * cf[p_0];  // south of boundary location
 
-            double cf_n = cf[p_7];
-            double cf_b = cf[p_4];
-            double cf_s = cf[p_1];
             // Contribution Delta h
             // face 0
             double face_fac = 0.5 * dx_dxi_0;
@@ -2035,10 +2034,10 @@ int boundary_south(double* values, size_t row, size_t c_eq, size_t q_eq, size_t 
         if (do_bed_shear_stress)
         {
             // South boundary bed shear stress
+            double cf_e = w_nat[0] * cf[p_6] + w_nat[1] * cf[p_7] + w_nat[2] * cf[p_8];  // north of boundary location
+            double cf_b = w_nat[0] * cf[p_3] + w_nat[1] * cf[p_4] + w_nat[2] * cf[p_5];
+            double cf_w = w_nat[0] * cf[p_0] + w_nat[1] * cf[p_1] + w_nat[2] * cf[p_2];  // south of boundary location
 
-            double cf_w = cf[p_1];
-            double cf_b = cf[p_4];
-            double cf_e = cf[p_7];
             // Contribution Delta h
             // face 0
             double face_fac = 0.5 * dy_deta_0;
@@ -2713,10 +2712,10 @@ int boundary_west(double* values, size_t row, size_t c_eq, size_t q_eq, size_t r
         if (do_bed_shear_stress)
         {
             // West boundary bed shear stress 
+            double cf_s = w_nat[0] * cf[p_0] + w_nat[1] * cf[p_3] + w_nat[2] * cf[p_6];  // south of boundary location
+            double cf_b = w_nat[0] * cf[p_1] + w_nat[1] * cf[p_4] + w_nat[2] * cf[p_7];
+            double cf_n = w_nat[0] * cf[p_2] + w_nat[1] * cf[p_5] + w_nat[2] * cf[p_8];  // north of boundary location
 
-            double cf_s = cf[p_3];
-            double cf_b = cf[p_4];
-            double cf_n = cf[p_5];
             // Contribution Delta h
             // face 0
             double face_fac = 0.5 * dx_dxi_0;
@@ -2832,8 +2831,8 @@ int boundary_west(double* values, size_t row, size_t c_eq, size_t q_eq, size_t r
         double dqdx_0 = 0.25 * (3.0 * dqdx_b + 1.0 * dqdx_s);
         double dqdx_1 = 0.25 * (3.0 * dqdx_b + 1.0 * dqdx_n);
 
-        rhs[row + 1] += - ( - 0.5 * con_fac * (dy_deta_0 * dhdt_0 + dqdx_0) 
-                            - 0.5 * con_fac * (dy_deta_1 * dhdt_1 + dqdx_1) );
+        rhs[row + 1] += - ( - 0.5 * con_fac * (dx_dxi_0 * dhdt_0 + dqdx_0) 
+                            - 0.5 * con_fac * (dx_dxi_1 * dhdt_1 + dqdx_1) );
         //------------------------------------------------------------------
         // third row 
         //------------------------------------------------------------------

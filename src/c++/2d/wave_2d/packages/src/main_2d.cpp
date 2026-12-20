@@ -85,10 +85,10 @@ AMGCL_USE_EIGEN_VECTORS_WITH_BUILTIN_BACKEND()
 #include "ugrid2d.h"
 #include "viscosity.h"
 
-void GetArguments(long argc, char** argv, std::filesystem::path & file_name);
+bool GetArguments(int argc, char** argv, std::filesystem::path & file_name);
 inline size_t p_indx(size_t i, size_t j, size_t ny);
 int write_used_input(struct _data_input data, std::ofstream & log_file);
-int set_his_values(std::vector<_ObservationPoint>& obs_points, std::vector<double> & array, std::vector<double>& his_values);
+int set_his_values(const std::vector<_ObservationPoint>& obs_points, const std::vector<double> & array, std::vector<double>& his_values);
 
 std::string compileDateTime()
 {
@@ -133,7 +133,17 @@ int main(int argc, char *argv[])
 
     if (argc == 3)
     {
-        (void)GetArguments(argc, argv, toml_file_name);
+        bool succes = GetArguments(argc, argv, toml_file_name);
+        if (!succes)
+        {
+            std::cout << std::endl;
+            std::cout << "TOML not given" << std::endl;
+            std::cout << "======================================================" << std::endl;
+            //std::cin.ignore();
+            std::chrono::duration<int, std::milli> timespan(3000);
+            std::this_thread::sleep_for(timespan);
+            exit(1);
+        }
         if (!std::filesystem::is_regular_file(toml_file_name))
         {
             std::cout << "----------------------------" << std::endl;
@@ -571,7 +581,6 @@ int main(int argc, char *argv[])
     log_file << "Nodes   : " << nx << "x" << ny << "=" << nxny << std::endl;
     log_file << "Elements: " << (nx - 1) << "x" << (ny - 1) << "=" << (nx - 1) * (ny - 1) << std::endl;
     log_file << "Volumes : " << (nx - 2) << "x" << (ny - 2) << "=" << (nx - 2) * (ny - 2) << std::endl;
-    log_file << "nxny    : " << nx << "x" << ny << "=" << nxny << std::endl;
     log_file << "=======================================================" << std::endl;
     std::cout << "    Nodes: " << nx << "x" << ny << "=" << nxny << std::endl;
     std::cout << "======================================================" << std::endl;
@@ -1027,12 +1036,12 @@ int main(int argc, char *argv[])
     prm.solver.maxiter = 1000;
 #endif               
 
+    std::vector<double> bc(4);
     for (int nst = 1; nst < total_time_steps; ++nst)
     {
         time = dt * double(nst);
 
         // Constant boundary condition over whole boundary
-        std::vector<double> bc(4, 0.0);
         double h_north = 0.5 * (hn[p_indx(1, ny-1, ny)] + hn[p_indx(nx-1, ny-1, ny)]);
         double h_east  = 0.5 * (hn[p_indx(nx-1, 1, ny)] + hn[p_indx(nx-1, ny-1, ny)]);
         double h_south = 0.5 * (hn[p_indx(1, 1, ny)] + hn[p_indx(nx-1, 1, ny)]);
@@ -1072,6 +1081,13 @@ int main(int argc, char *argv[])
             {
                 log_file << "Iteration: " << used_newton_iter << std::endl;
             }
+            START_TIMER(Linear wave);
+            for (size_t k = 0; k < nxny; ++k)
+            {
+                htheta[k] = theta * hp[k] + (1.0 - theta) * hn[k];
+                qtheta[k] = theta * qp[k] + (1.0 - theta) * qn[k];
+                rtheta[k] = theta * rp[k] + (1.0 - theta) * rn[k];
+            }
             if (regularization_iter)
             {
                 START_TIMER(Regularization_iter_loop);
@@ -1094,14 +1110,6 @@ int main(int argc, char *argv[])
             //
             // interior nodes
             //
-            START_TIMER(Linear wave);
-            for (size_t k = 0; k < nxny; ++k)
-            {
-                htheta[k] = theta * hp[k] + (1.0 - theta) * hn[k];
-                qtheta[k] = theta * qp[k] + (1.0 - theta) * qn[k];
-                rtheta[k] = theta * rp[k] + (1.0 - theta) * rn[k];
-            }
-
             double* values = A.valuePtr();         // pointer to all non-zero values
             const int* outer = A.outerIndexPtr();   // row start pointers
 
@@ -1173,7 +1181,8 @@ int main(int argc, char *argv[])
                                     htheta, qtheta, rtheta,
                                     zb, mass);
 
-                if (std::fmod(row , 3 * ny) == 0) {
+                if (row % (3 * ny) == 0)
+                {
                     // south boundary, over write coefficients
                     status = boundary_south(values, row, c_eq, q_eq, r_eq, rhs, 
                                             dtinv, theta, g, eps_bc_corr, 
@@ -1187,7 +1196,7 @@ int main(int argc, char *argv[])
                                             bc_type,  bc_vars, BC_SOUTH, bc,
                                             w_nat, w_ess);
                 } 
-                if (std::fmod(row + 3, 3 * ny) == 0) {
+                if ((row + 3) % (3 * ny) == 0) {
                     // north boundary, over write coefficients
                     status = boundary_north(values, row, c_eq, q_eq, r_eq, rhs, 
                                             dtinv, theta, g, eps_bc_corr, 
@@ -1338,7 +1347,7 @@ int main(int argc, char *argv[])
                 {
                     START_TIMER(BiCGStab_initialization);
                 }
-                else if (nst != 1)
+                else
                 {
                     START_TIMER(BiCGStab);
                 }
@@ -1358,14 +1367,27 @@ int main(int argc, char *argv[])
                     //ilu.compute(A);
                 }
                 solver.compute(A);
+                //if (solver.info() != Eigen::Success)
+                //{
+                //    log_file << "BiCGSTAB: preconditioner computation failed" << std::endl;
+                //    //return EXIT_FAILURE;
+                //}
                 solver.setTolerance(eps_bicgstab);
                 solution = solver.solve(rhs);
                 //solution = solver.solveWithGuess(rhs, solution);
+                //if (solver.info() != Eigen::Success)
+                //{
+                //    log_file << "BiCGSTAB: solution failed" << std::endl
+                //             << "    Iterations: " << solver.iterations() << std::endl
+                //             << "    Error     : " << solver.error() << std::endl;
+                //    //return EXIT_FAILURE;
+                //}
+
                 if (nst == 1 && iter == 0)
                 {
                     STOP_TIMER(BiCGStab_initialization);
                 }
-                else if (nst != 1)
+                else
                 {
                     STOP_TIMER(BiCGStab);
                 }
@@ -1387,7 +1409,7 @@ int main(int argc, char *argv[])
                 {
                     START_TIMER(MULTIGRID_initialization);
                 }
-                else if (nst > 1)
+                else
                 {
                     START_TIMER(MULTIGRID_timer);
                 }
@@ -1399,7 +1421,7 @@ int main(int argc, char *argv[])
                 {
                     STOP_TIMER(MULTIGRID_initialization);
                 }
-                else if (nst > 1)
+                else
                 {
                     STOP_TIMER(MULTIGRID_timer);
                 }
@@ -1425,34 +1447,29 @@ int main(int argc, char *argv[])
             dh_maxi = 0;
             dq_maxi = 0;
             dr_maxi = 0;
-            size_t k = 0;
-            for (size_t i = 0; i < nx; ++i)
+            for (size_t k = 0; k < nxny; ++k)
             {
-                for (size_t j = 0; j < ny; ++j)
+                // needed for postprocessing
+                hp[k] += solution[3 * k];
+                qp[k] += solution[3 * k + 1];
+                rp[k] += solution[3 * k + 2];
+                delta_h[k] = solution[3 * k];  // h, continuity-eq
+                delta_q[k] = solution[3 * k + 1];  // q, momentum-eq
+                delta_r[k] = solution[3 * k + 2];  // r, momentum-eq
+                if (dh_max < std::abs(delta_h[k]))
                 {
-                    k = p_indx(i, j ,ny);
-                    // needed for postprocessing
-                    hp[k] += solution[3 * k];
-                    qp[k] += solution[3 * k + 1];
-                    rp[k] += solution[3 * k + 2];
-                    delta_h[k] = solution[3 * k];  // h, continuity-eq
-                    delta_q[k] = solution[3 * k + 1];  // q, momentum-eq
-                    delta_r[k] = solution[3 * k + 2];  // r, momentum-eq
-                    if (dh_max < std::abs(delta_h[k]))
-                    {
-                        dh_max = std::abs(delta_h[k]);
-                        dh_maxi = k;
-                    }
-                    if (dq_max < std::abs(delta_q[k]))
-                    {
-                        dq_max = std::abs(delta_q[k]);
-                        dq_maxi = k;
-                    }
-                    if (dr_max < std::abs(delta_r[k]))
-                    {
-                        dr_max = std::abs(delta_r[k]);
-                        dr_maxi = k;
-                    }
+                    dh_max = std::abs(delta_h[k]);
+                    dh_maxi = k;
+                }
+                if (dq_max < std::abs(delta_q[k]))
+                {
+                    dq_max = std::abs(delta_q[k]);
+                    dq_maxi = k;
+                }
+                if (dr_max < std::abs(delta_r[k]))
+                {
+                    dr_max = std::abs(delta_r[k]);
+                    dr_maxi = k;
                 }
             }
             if (logging == "matrix" && (nst == 1 || nst == total_time_steps-1) && iter == 0)
@@ -1467,7 +1484,7 @@ int main(int argc, char *argv[])
                 }
                 log_file << "=======================================================" << std::endl;
             }
-            used_lin_solv_iter = std::max(used_lin_solv_iter, (int)solver.iterations());
+            used_lin_solv_iter = std::max(used_lin_solv_iter, solver_iterations);            
             if (dh_max < eps_newton && dq_max < eps_newton && dr_max < eps_newton)
             {
                 break;
@@ -1486,7 +1503,7 @@ int main(int argc, char *argv[])
         }
         else
         {
-            if (std::fmod(time, input_data.output.dt_screen) == 0)
+            if (nst % nst_to_screen == 0)
             {
                 std::cout << std::fixed << std::setprecision(2) << tstart + time << ";   " << tstart + tstop << std::endl;
             }
@@ -1713,9 +1730,13 @@ int main(int argc, char *argv[])
 
     // Finalization
     log_file.close();
-    status = his_file->close();
-    status = map_file->close();
+    const int his_status = his_file->close();
+    const int map_status = map_file->close();
 
+    if (his_status != 0 || map_status != 0)
+    {
+        std::cerr << "Error closing output files." << std::endl;
+}
     STOP_TIMER(Main);
     PRINT_TIMER(timing_filename.data());
 
@@ -1730,39 +1751,48 @@ inline size_t p_indx(size_t i, size_t j, size_t ny)
 }
 
 //------------------------------------------------------------------------------
-int set_his_values(std::vector<_ObservationPoint>& obs_points, std::vector<double> & array, std::vector<double>& his_values)
+int set_his_values(
+    const std::vector<_ObservationPoint>& obs_points,
+    const std::vector<double>& array,
+    std::vector<double>& his_values)
 {
-    his_values.clear();
+    his_values.resize(obs_points.size());
+
     for (size_t i = 0; i < obs_points.size(); ++i)
     {
-        his_values.push_back(array[obs_points[i].idx]);
+        his_values[i] = array[obs_points[i].idx];
     }
+
     return 0;
-}
-//------------------------------------------------------------------------------
+}//------------------------------------------------------------------------------
 /* @@ GetArguments
 *
 * Scan command-line arguments
 */
-void GetArguments(long argc,   /* I Number of command line arguments */
+bool GetArguments(
+    int argc,
     char** argv,
-    std::filesystem::path & file_name)
-    /* Returns nothing */
+    std::filesystem::path& file_name)
 {
-    long  i;
-    i = 0;
-    while (i < argc)
+    for (int i = 1; i < argc; ++i)
     {
-        if (strcmp(argv[i], "--toml") == 0)
+        if (std::strcmp(argv[i], "--toml") == 0)
         {
-            i = i + 1;
-            if (i < argc) file_name = std::string(argv[i]);
+            if (i + 1 >= argc)
+            {
+                std::cerr << "Missing filename after --toml" << std::endl;
+                return false;
+            }
+
+            file_name = argv[++i];
         }
-        else if (i != 0)
+        else
         {
-            i = argc;
+            std::cerr << "Unknown argument: " << argv[i]
+                      << std::endl;
+            return false;
         }
-        i = i + 1;
     }
-    return;
+
+    return true;
 }
