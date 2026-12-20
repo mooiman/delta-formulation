@@ -49,6 +49,7 @@ int BED_LEVEL::set_bed_level_type(std::string geometry_type, BED_LEVEL_ENUM& bed
     else if (geometry_type == "SlopedWavyBedGeometry") { bed_level_type = BED_LEVEL_ENUM::WAVY_SLOPED; }
     else if (geometry_type == "UniformGeometry") {bed_level_type = BED_LEVEL_ENUM::FLAT; }
     else if (geometry_type == "WeirBorsboom2000Geometry") { bed_level_type = BED_LEVEL_ENUM::WEIR; }
+    else if (geometry_type == "SummerWinterBed") { bed_level_type = BED_LEVEL_ENUM::SUMMERWINTERBED; }
     else if (geometry_type == "Shoal") { bed_level_type = BED_LEVEL_ENUM::SHOAL; }
     else if (geometry_type == "File") { bed_level_type = BED_LEVEL_ENUM::FILE; }
     else { bed_level_type = BED_LEVEL_ENUM::NONE; }
@@ -203,25 +204,21 @@ int BED_LEVEL::initialize_bed_level(BED_LEVEL_ENUM& bed_type, std::vector<double
         zb[0] = zb[1];
         zb[nx - 1] = zb[nx - 2];
     }
-    else if (bed_type == BED_LEVEL_ENUM::WAVY_SLOPED)
+    else if (bed_type == BED_LEVEL_ENUM::SUMMERWINTERBED)
     {
-        model_title = "Sloped wavy bed level (par 5.3, Platzek2019)";
+        model_title = "Summer-winter bed (as used in 2D)";
         int nx = (int)x.size();
         double Lx = x[nx - 2] - x[1];
         double dx = Lx / (nx - 3);
-        double zb_ref = -3.9;  // Mean depth for the wave bed level
-        double Ab = 0.3;    // Amplitude of the bed forms
-        double Nb = 25.0;  // Number of waves in bed level in the domain
-        double fb = 2.0 * M_PI * Nb / ((nx - 3) * dx);
-        double ib = -1e-04;  // 0.1 mm per meter
-        double x0 = x[1];
         for (int i = 0; i < x.size(); ++i)
         {
-            x[i] = x[i] - x0;
-            zb[i] = zb_ref - Ab * cos(fb * (x[i] - x[1])) + ib * (x[i] - x[1]);
+            if (x[i] < 0.25 * Lx)
+                zb[i] = -1.0;
+            else if(x[i] < 0.75 * Lx)
+                zb[i] = -4.0;
+            else
+                zb[i] = -1.0;
         }
-        zb[0] = zb[1];
-        zb[nx - 1] = zb[nx - 2];
     }
     else
     {

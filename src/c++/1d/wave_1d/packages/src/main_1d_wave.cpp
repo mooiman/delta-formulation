@@ -80,6 +80,7 @@ int main(int argc, char* argv[])
     bed_level_name[BED_LEVEL_ENUM::WAVY_SLOPED] = "wavy_sloped";
     bed_level_name[BED_LEVEL_ENUM::WEIR] = "weir";
     bed_level_name[BED_LEVEL_ENUM::FILE] = "file";
+    bed_level_name[BED_LEVEL_ENUM::SUMMERWINTERBED] = "summer_winter_bed";
 
     int status = -1;
 

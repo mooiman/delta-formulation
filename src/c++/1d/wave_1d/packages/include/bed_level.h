@@ -42,6 +42,7 @@ enum class BED_LEVEL_ENUM
     WAVY_SLOPED,
     WEIR,
     FILE,
+    SUMMERWINTERBED,
     NR_BED_LEVELS
 };
 
