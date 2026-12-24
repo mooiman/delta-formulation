@@ -54,6 +54,8 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     double neta = 0.0;  // eta-component of the outward normal vector
     double scvf_fac;
 
+    bool do_q_convection = true;
+    bool do_r_convection = true;
     //
     // The terms are added to the matrix coefficients and rhs, they already contain contributions from other terms in momentum equation
     // 
@@ -129,6 +131,8 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     size_t col_se = q_eq + 18;
     size_t col_e  = q_eq + 21;
     size_t col_ne = q_eq + 24;
+    if (do_q_convection)
+    {
     //
     // sub control volume 0 ============================================
     // scv_0 face_0
@@ -139,20 +143,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  0.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3.* convection_J_11(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_w , scvf_fac * 3.* convection_J_11(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_sw, scvf_fac * 1.* convection_J_11(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_s , scvf_fac * 1.* convection_J_11(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
+    double J11 = convection_J_11(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta);
+    double J12 = convection_J_12(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta);
+    double J13 = convection_J_13(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta);
 
-    add_value(values, col_0  + 1, scvf_fac * 3.* convection_J_12(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_w  + 1, scvf_fac * 3.* convection_J_12(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_sw + 1, scvf_fac * 1.* convection_J_12(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_s  + 1, scvf_fac * 1.* convection_J_12(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
+    add_value(values, col_0 , scvf_fac * 3. * J11);
+    add_value(values, col_w , scvf_fac * 3. * J11);
+    add_value(values, col_sw, scvf_fac * 1. * J11);
+    add_value(values, col_s , scvf_fac * 1. * J11);
+
+    add_value(values, col_0  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_w  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_sw + 1, scvf_fac * 1. * J12);
+    add_value(values, col_s  + 1, scvf_fac * 1. * J12);
     
-    add_value(values, col_0  + 2, scvf_fac * 3.* convection_J_13(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_w  + 2, scvf_fac * 3.* convection_J_13(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_sw + 2, scvf_fac * 1.* convection_J_13(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_s  + 2, scvf_fac * 1.* convection_J_13(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_w  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_sw + 2, scvf_fac * 1. * J13);
+    add_value(values, col_s  + 2, scvf_fac * 1. * J13);
 
     scvf_fac = 0.5;
     rhs[row + 1] += -scvf_fac * convection_J_10(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta);
@@ -165,20 +173,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta = -1.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3.* convection_J_11(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_s , scvf_fac * 3.* convection_J_11(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_sw, scvf_fac * 1.* convection_J_11(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_w , scvf_fac * 1.* convection_J_11(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
+    J11 = convection_J_11(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta);
+    J12 = convection_J_12(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta);
+    J13 = convection_J_13(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta);
+
+    add_value(values, col_0 , scvf_fac * 3. * J11);
+    add_value(values, col_s , scvf_fac * 3. * J11);
+    add_value(values, col_sw, scvf_fac * 1. * J11);
+    add_value(values, col_w , scvf_fac * 1. * J11);
     
-    add_value(values, col_0  + 1, scvf_fac * 3.* convection_J_12(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_s  + 1, scvf_fac * 3.* convection_J_12(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_sw + 1, scvf_fac * 1.* convection_J_12(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_w  + 1, scvf_fac * 1.* convection_J_12(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_s  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_sw + 1, scvf_fac * 1. * J12);
+    add_value(values, col_w  + 1, scvf_fac * 1. * J12);
     
-    add_value(values, col_0  + 2, scvf_fac * 3.* convection_J_13(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_s  + 2, scvf_fac * 3.* convection_J_13(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_sw + 2, scvf_fac * 1.* convection_J_13(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_w  + 2, scvf_fac * 1.* convection_J_13(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_s  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_sw + 2, scvf_fac * 1. * J13);
+    add_value(values, col_w  + 2, scvf_fac * 1. * J13);
     
     scvf_fac = 0.5;
     rhs[row + 1] += -scvf_fac * convection_J_10(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta);
@@ -192,20 +204,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta = -1.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_s , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_se, scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_e , scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
+    J11 = convection_J_11(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta);
+    J12 = convection_J_12(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta);
+    J13 = convection_J_13(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta);
+
+    add_value(values, col_0 , scvf_fac * 3. * J11);
+    add_value(values, col_s , scvf_fac * 3. * J11);
+    add_value(values, col_se, scvf_fac * 1. * J11);
+    add_value(values, col_e , scvf_fac * 1. * J11);
     
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_s  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_se + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_e  + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_s  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_se + 1, scvf_fac * 1. * J12);
+    add_value(values, col_e  + 1, scvf_fac * 1. * J12);
     
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_s  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_se + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_e  + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_s  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_se + 2, scvf_fac * 1. * J13);
+    add_value(values, col_e  + 2, scvf_fac * 1. * J13);
     
     scvf_fac = 0.5;
     rhs[row + 1] += -scvf_fac * convection_J_10(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta);
@@ -218,20 +234,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  0.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_e , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_se, scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_s , scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
+    J11 = convection_J_11(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta);
+    J12 = convection_J_12(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta);
+    J13 = convection_J_13(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta);
 
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_e  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_se + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_s  + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
+    add_value(values, col_0 , scvf_fac * 3. * J11);
+    add_value(values, col_e , scvf_fac * 3. * J11);
+    add_value(values, col_se, scvf_fac * 1. * J11);
+    add_value(values, col_s , scvf_fac * 1. * J11);
+
+    add_value(values, col_0  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_e  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_se + 1, scvf_fac * 1. * J12);
+    add_value(values, col_s  + 1, scvf_fac * 1. * J12);
     
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_e  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_se + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_s  + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_e  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_se + 2, scvf_fac * 1. * J13);
+    add_value(values, col_s  + 2, scvf_fac * 1. * J13);
 
     scvf_fac = 0.5;
     rhs[row + 1] += -scvf_fac * convection_J_10(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta);
@@ -245,20 +265,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  0.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3.* convection_J_11(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_e , scvf_fac * 3.* convection_J_11(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_ne, scvf_fac * 1.* convection_J_11(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_n , scvf_fac * 1.* convection_J_11(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
+    J11 = convection_J_11(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta);
+    J12 = convection_J_12(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta);
+    J13 = convection_J_13(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta);
 
-    add_value(values, col_0  + 1, scvf_fac * 3.* convection_J_12(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_e  + 1, scvf_fac * 3.* convection_J_12(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_ne + 1, scvf_fac * 1.* convection_J_12(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_n  + 1, scvf_fac * 1.* convection_J_12(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
+    add_value(values, col_0 , scvf_fac * 3.* J11);
+    add_value(values, col_e , scvf_fac * 3.* J11);
+    add_value(values, col_ne, scvf_fac * 1.* J11);
+    add_value(values, col_n , scvf_fac * 1.* J11);
+
+    add_value(values, col_0  + 1, scvf_fac * 3.* J12);
+    add_value(values, col_e  + 1, scvf_fac * 3.* J12);
+    add_value(values, col_ne + 1, scvf_fac * 1.* J12);
+    add_value(values, col_n  + 1, scvf_fac * 1.* J12);
     
-    add_value(values, col_0  + 2, scvf_fac * 3.* convection_J_13(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_e  + 2, scvf_fac * 3.* convection_J_13(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_ne + 2, scvf_fac * 1.* convection_J_13(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_n  + 2, scvf_fac * 1.* convection_J_13(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3.* J13);
+    add_value(values, col_e  + 2, scvf_fac * 3.* J13);
+    add_value(values, col_ne + 2, scvf_fac * 1.* J13);
+    add_value(values, col_n  + 2, scvf_fac * 1.* J13);
 
     scvf_fac = 0.5;
     rhs[row + 1] += -scvf_fac * convection_J_10(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta);
@@ -271,20 +295,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  1.0;
     scvf_fac = theta * 0.5 * 0.125;
     
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_n , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_ne, scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_e , scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
+    J11 = convection_J_11(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta);
+    J12 = convection_J_12(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta);
+    J13 = convection_J_13(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta);
+
+    add_value(values, col_0 , scvf_fac * 3. * J11);
+    add_value(values, col_n , scvf_fac * 3. * J11);
+    add_value(values, col_ne, scvf_fac * 1. * J11);
+    add_value(values, col_e , scvf_fac * 1. * J11);
     
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_n  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_ne + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_e  + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_n  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_ne + 1, scvf_fac * 1. * J12);
+    add_value(values, col_e  + 1, scvf_fac * 1. * J12);
     
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_n  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_ne + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_e  + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_n  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_ne + 2, scvf_fac * 1. * J13);
+    add_value(values, col_e  + 2, scvf_fac * 1. * J13);
     
     scvf_fac = 0.5;
     rhs[row + 1] += -scvf_fac * convection_J_10(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta);
@@ -298,20 +326,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  1.0;
     scvf_fac = theta * 0.5 * 0.125;
     
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_n , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_nw, scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_w , scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
+    J11 = convection_J_11(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta);
+    J12 = convection_J_12(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta);
+    J13 = convection_J_13(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta);
+
+    add_value(values, col_0 , scvf_fac * 3. * J11);
+    add_value(values, col_n , scvf_fac * 3. * J11);
+    add_value(values, col_nw, scvf_fac * 1. * J11);
+    add_value(values, col_w , scvf_fac * 1. * J11);
     
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_n  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_nw + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_w  + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_n  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_nw + 1, scvf_fac * 1. * J12);
+    add_value(values, col_w  + 1, scvf_fac * 1. * J12);
     
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_n  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_nw + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_w  + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_n  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_nw + 2, scvf_fac * 1. * J13);
+    add_value(values, col_w  + 2, scvf_fac * 1. * J13);
     
     scvf_fac = 0.5;
     rhs[row + 1] += -scvf_fac * convection_J_10(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta);
@@ -324,24 +356,28 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  0.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_w , scvf_fac * 3. * convection_J_11(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_nw, scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_n , scvf_fac * 1. * convection_J_11(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
+    J11 = convection_J_11(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta);
+    J12 = convection_J_12(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta);
+    J13 = convection_J_13(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta);
 
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_w  + 1, scvf_fac * 3. * convection_J_12(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_nw + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_n  + 1, scvf_fac * 1. * convection_J_12(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
+    add_value(values, col_0 , scvf_fac * 3. * J11);
+    add_value(values, col_w , scvf_fac * 3. * J11);
+    add_value(values, col_nw, scvf_fac * 1. * J11);
+    add_value(values, col_n , scvf_fac * 1. * J11);
+
+    add_value(values, col_0  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_w  + 1, scvf_fac * 3. * J12);
+    add_value(values, col_nw + 1, scvf_fac * 1. * J12);
+    add_value(values, col_n  + 1, scvf_fac * 1. * J12);
     
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_w  + 2, scvf_fac * 3. * convection_J_13(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_nw + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_n  + 2, scvf_fac * 1. * convection_J_13(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_w  + 2, scvf_fac * 3. * J13);
+    add_value(values, col_nw + 2, scvf_fac * 1. * J13);
+    add_value(values, col_n  + 2, scvf_fac * 1. * J13);
 
     scvf_fac = 0.5;
     rhs[row + 1] += -scvf_fac * convection_J_10(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta);
-
+    }
     //--------------------------------------------------------------------------
     // r-momentum equation
     // 
@@ -354,6 +390,8 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     col_se = r_eq + 18;
     col_e  = r_eq + 21;
     col_ne = r_eq + 24;
+    if (do_r_convection)
+    {
     //
     // sub control volume 0 ============================================
     // scv_0 face_0
@@ -363,21 +401,25 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     nxi = -1.0;
     neta =  0.0;
     scvf_fac = theta * 0.5 * 0.125;
+
+    double J21 = convection_J_21(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta);
+    double J22 = convection_J_22(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta);
+    double J23 = convection_J_23(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta);     
     
-    add_value(values, col_0 , scvf_fac * 3.* convection_J_21(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_w , scvf_fac * 3.* convection_J_21(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_sw, scvf_fac * 1.* convection_J_21(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_s , scvf_fac * 1.* convection_J_21(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
+    add_value(values, col_0 , scvf_fac * 3.* J21);
+    add_value(values, col_w , scvf_fac * 3.* J21);
+    add_value(values, col_sw, scvf_fac * 1.* J21);
+    add_value(values, col_s , scvf_fac * 1.* J21);
     
-    add_value(values, col_0  + 1, scvf_fac * 3.* convection_J_22(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_w  + 1, scvf_fac * 3.* convection_J_22(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_sw + 1, scvf_fac * 1.* convection_J_22(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_s  + 1, scvf_fac * 1.* convection_J_22(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3.* J22);
+    add_value(values, col_w  + 1, scvf_fac * 3.* J22);
+    add_value(values, col_sw + 1, scvf_fac * 1.* J22);
+    add_value(values, col_s  + 1, scvf_fac * 1.* J22);
     
-    add_value(values, col_0  + 2, scvf_fac * 3.* convection_J_23(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_w  + 2, scvf_fac * 3.* convection_J_23(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_sw + 2, scvf_fac * 1.* convection_J_23(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
-    add_value(values, col_s  + 2, scvf_fac * 1.* convection_J_23(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3.* J23);
+    add_value(values, col_w  + 2, scvf_fac * 3.* J23);
+    add_value(values, col_sw + 2, scvf_fac * 1.* J23);
+    add_value(values, col_s  + 2, scvf_fac * 1.* J23);
     
     scvf_fac = 0.5;
     rhs[row + 2] += -scvf_fac * convection_J_20(h, q, r, dx_dxi_f0, dx_deta_f0, dy_dxi_f0, dy_deta_f0, nxi, neta);
@@ -390,20 +432,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta = -1.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3.* convection_J_21(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_s , scvf_fac * 3.* convection_J_21(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_sw, scvf_fac * 1.* convection_J_21(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_w , scvf_fac * 1.* convection_J_21(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
+    J21 = convection_J_21(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta);
+    J22 = convection_J_22(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta);
+    J23 = convection_J_23(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta);     
 
-    add_value(values, col_0  + 1, scvf_fac * 3.* convection_J_22(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_s  + 1, scvf_fac * 3.* convection_J_22(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_sw + 1, scvf_fac * 1.* convection_J_22(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_w  + 1, scvf_fac * 1.* convection_J_22(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
+    add_value(values, col_0 , scvf_fac * 3.* J21);
+    add_value(values, col_s , scvf_fac * 3.* J21);
+    add_value(values, col_sw, scvf_fac * 1.* J21);
+    add_value(values, col_w , scvf_fac * 1.* J21);
 
-    add_value(values, col_0  + 2, scvf_fac * 3.* convection_J_23(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_s  + 2, scvf_fac * 3.* convection_J_23(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_sw + 2, scvf_fac * 1.* convection_J_23(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
-    add_value(values, col_w  + 2, scvf_fac * 1.* convection_J_23(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3.* J22);
+    add_value(values, col_s  + 1, scvf_fac * 3.* J22);
+    add_value(values, col_sw + 1, scvf_fac * 1.* J22);
+    add_value(values, col_w  + 1, scvf_fac * 1.* J22);
+
+    add_value(values, col_0  + 2, scvf_fac * 3.* J23);
+    add_value(values, col_s  + 2, scvf_fac * 3.* J23);
+    add_value(values, col_sw + 2, scvf_fac * 1.* J23);
+    add_value(values, col_w  + 2, scvf_fac * 1.* J23);
 
     scvf_fac = 0.5;
     rhs[row + 2] += -scvf_fac * convection_J_20(h, q, r, dx_dxi_f1, dx_deta_f1, dy_dxi_f1, dy_deta_f1, nxi, neta);
@@ -417,20 +463,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta = -1.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_s , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_se, scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_e , scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
+    J21 = convection_J_21(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta);
+    J22 = convection_J_22(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta);
+    J23 = convection_J_23(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta);     
 
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_s  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_se + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_e  + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
+    add_value(values, col_0 , scvf_fac * 3. * J21);
+    add_value(values, col_s , scvf_fac * 3. * J21);
+    add_value(values, col_se, scvf_fac * 1. * J21);
+    add_value(values, col_e , scvf_fac * 1. * J21);
 
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_s  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_se + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
-    add_value(values, col_e  + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_s  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_se + 1, scvf_fac * 1. * J22);
+    add_value(values, col_e  + 1, scvf_fac * 1. * J22);
+
+    add_value(values, col_0  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_s  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_se + 2, scvf_fac * 1. * J23);
+    add_value(values, col_e  + 2, scvf_fac * 1. * J23);
 
     scvf_fac = 0.5;
     rhs[row + 2] += -scvf_fac * convection_J_20(h, q, r, dx_dxi_f2, dx_deta_f2, dy_dxi_f2, dy_deta_f2, nxi, neta);
@@ -443,20 +493,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  0.0;
     scvf_fac = theta * 0.5 * 0.125;
     
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_e , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_se, scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_s , scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
+    J21 = convection_J_21(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta);
+    J22 = convection_J_22(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta);
+    J23 = convection_J_23(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta);     
+
+    add_value(values, col_0 , scvf_fac * 3. * J21);
+    add_value(values, col_e , scvf_fac * 3. * J21);
+    add_value(values, col_se, scvf_fac * 1. * J21);
+    add_value(values, col_s , scvf_fac * 1. * J21);
     
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_e  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_se + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_s  + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_e  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_se + 1, scvf_fac * 1. * J22);
+    add_value(values, col_s  + 1, scvf_fac * 1. * J22);
     
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_e  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_se + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
-    add_value(values, col_s  + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_e  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_se + 2, scvf_fac * 1. * J23);
+    add_value(values, col_s  + 2, scvf_fac * 1. * J23);
     
     scvf_fac = 0.5;
     rhs[row + 2] += -scvf_fac * convection_J_20(h, q, r, dx_dxi_f3, dx_deta_f3, dy_dxi_f3, dy_deta_f3, nxi, neta);
@@ -470,20 +524,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  0.0;
     scvf_fac = theta * 0.5 * 0.125;
     
-    add_value(values, col_0 , scvf_fac * 3.* convection_J_21(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_e , scvf_fac * 3.* convection_J_21(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_ne, scvf_fac * 1.* convection_J_21(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_n , scvf_fac * 1.* convection_J_21(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
+    J21 = convection_J_21(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta);
+    J22 = convection_J_22(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta);
+    J23 = convection_J_23(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta);     
+
+    add_value(values, col_0 , scvf_fac * 3.* J21);
+    add_value(values, col_e , scvf_fac * 3.* J21);
+    add_value(values, col_ne, scvf_fac * 1.* J21);
+    add_value(values, col_n , scvf_fac * 1.* J21);
     
-    add_value(values, col_0  + 1, scvf_fac * 3.* convection_J_22(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_e  + 1, scvf_fac * 3.* convection_J_22(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_ne + 1, scvf_fac * 1.* convection_J_22(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_n  + 1, scvf_fac * 1.* convection_J_22(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3.* J22);
+    add_value(values, col_e  + 1, scvf_fac * 3.* J22);
+    add_value(values, col_ne + 1, scvf_fac * 1.* J22);
+    add_value(values, col_n  + 1, scvf_fac * 1.* J22);
     
-    add_value(values, col_0  + 2, scvf_fac * 3.* convection_J_23(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_e  + 2, scvf_fac * 3.* convection_J_23(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_ne + 2, scvf_fac * 1.* convection_J_23(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
-    add_value(values, col_n  + 2, scvf_fac * 1.* convection_J_23(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3.* J23);
+    add_value(values, col_e  + 2, scvf_fac * 3.* J23);
+    add_value(values, col_ne + 2, scvf_fac * 1.* J23);
+    add_value(values, col_n  + 2, scvf_fac * 1.* J23);
     
     scvf_fac = 0.5;
     rhs[row + 2] += -scvf_fac * convection_J_20(h, q, r, dx_dxi_f4, dx_deta_f4, dy_dxi_f4, dy_deta_f4, nxi, neta);
@@ -496,20 +554,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  1.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_n , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_ne, scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_e , scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
+    J21 = convection_J_21(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta);
+    J22 = convection_J_22(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta);
+    J23 = convection_J_23(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta);     
 
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_n  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_ne + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_e  + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
+    add_value(values, col_0 , scvf_fac * 3. * J21);
+    add_value(values, col_n , scvf_fac * 3. * J21);
+    add_value(values, col_ne, scvf_fac * 1. * J21);
+    add_value(values, col_e , scvf_fac * 1. * J21);
 
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_n  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_ne + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
-    add_value(values, col_e  + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_n  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_ne + 1, scvf_fac * 1. * J22);
+    add_value(values, col_e  + 1, scvf_fac * 1. * J22);
+
+    add_value(values, col_0  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_n  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_ne + 2, scvf_fac * 1. * J23);
+    add_value(values, col_e  + 2, scvf_fac * 1. * J23);
 
     scvf_fac = 0.5;
     rhs[row + 2] += -scvf_fac * convection_J_20(h, q, r, dx_dxi_f5, dx_deta_f5, dy_dxi_f5, dy_deta_f5, nxi, neta);
@@ -523,20 +585,24 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  1.0;
     scvf_fac = theta * 0.5 * 0.125;
 
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_n , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_nw, scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_w , scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
+    J21 = convection_J_21(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta);
+    J22 = convection_J_22(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta);
+    J23 = convection_J_23(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta);     
 
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_n  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_nw + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_w  + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
+    add_value(values, col_0 , scvf_fac * 3. * J21);
+    add_value(values, col_n , scvf_fac * 3. * J21);
+    add_value(values, col_nw, scvf_fac * 1. * J21);
+    add_value(values, col_w , scvf_fac * 1. * J21);
 
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_n  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_nw + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
-    add_value(values, col_w  + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_n  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_nw + 1, scvf_fac * 1. * J22);
+    add_value(values, col_w  + 1, scvf_fac * 1. * J22);
+
+    add_value(values, col_0  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_n  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_nw + 2, scvf_fac * 1. * J23);
+    add_value(values, col_w  + 2, scvf_fac * 1. * J23);
 
     scvf_fac = 0.5;
     rhs[row + 2] += -scvf_fac * convection_J_20(h, q, r, dx_dxi_f6, dx_deta_f6, dy_dxi_f6, dy_deta_f6, nxi, neta);
@@ -549,23 +615,28 @@ int convection_matrix_and_rhs(double* values, size_t row, size_t c_eq, size_t q_
     neta =  0.0;
     scvf_fac = theta * 0.5 * 0.125;
     
-    add_value(values, col_0 , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_w , scvf_fac * 3. * convection_J_21(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_nw, scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_n , scvf_fac * 1. * convection_J_21(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
+    J21 = convection_J_21(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta);
+    J22 = convection_J_22(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta);
+    J23 = convection_J_23(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta);     
+
+    add_value(values, col_0 , scvf_fac * 3. * J21);
+    add_value(values, col_w , scvf_fac * 3. * J21);
+    add_value(values, col_nw, scvf_fac * 1. * J21);
+    add_value(values, col_n , scvf_fac * 1. * J21);
     
-    add_value(values, col_0  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_w  + 1, scvf_fac * 3. * convection_J_22(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_nw + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_n  + 1, scvf_fac * 1. * convection_J_22(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
+    add_value(values, col_0  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_w  + 1, scvf_fac * 3. * J22);
+    add_value(values, col_nw + 1, scvf_fac * 1. * J22);
+    add_value(values, col_n  + 1, scvf_fac * 1. * J22);
     
-    add_value(values, col_0  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_w  + 2, scvf_fac * 3. * convection_J_23(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_nw + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
-    add_value(values, col_n  + 2, scvf_fac * 1. * convection_J_23(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta));
+    add_value(values, col_0  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_w  + 2, scvf_fac * 3. * J23);
+    add_value(values, col_nw + 2, scvf_fac * 1. * J23);
+    add_value(values, col_n  + 2, scvf_fac * 1. * J23);
     
     scvf_fac = 0.5;
     rhs[row + 2] += -scvf_fac * convection_J_20(h, q, r, dx_dxi_f7, dx_deta_f7, dy_dxi_f7, dy_deta_f7, nxi, neta);
+    }
 //------------------------------------------------------------------------------
 
     return 0;
@@ -587,9 +658,9 @@ int convection_post_rhs(std::vector<double>& rhs_q, std::vector<double>& rhs_r,
     std::fill_n(rhs_q.data(), rhs_q.size(), 0.0);
     std::fill_n(rhs_r.data(), rhs_r.size(), 0.0);
 
-    for (int i = 1; i < nx - 1; ++i)
+    for (size_t i = 1; i < nx - 1; ++i)
     {
-        for (int j = 1; j < ny - 1; ++j)
+        for (size_t j = 1; j < ny - 1; ++j)
         {
             size_t p_0  = convection_idx(i    , j    , ny); // central point of control volume
             size_t p_sw = convection_idx(i - 1, j - 1, ny);  
