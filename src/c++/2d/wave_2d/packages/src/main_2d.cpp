@@ -89,6 +89,7 @@ bool GetArguments(int argc, char** argv, std::filesystem::path & file_name);
 inline size_t p_indx(size_t i, size_t j, size_t ny);
 int write_used_input(struct _data_input data, std::ofstream & log_file);
 int set_his_values(const std::vector<_ObservationPoint>& obs_points, const std::vector<double> & array, std::vector<double>& his_values);
+std::string formatTime(double seconds);
 
 std::string compileDateTime()
 {
@@ -463,6 +464,8 @@ int main(int argc, char *argv[])
     double chezy_coefficient = input_data.physics.chezy_coefficient;
     double visc_const = input_data.physics.visc_const;
     bool do_linear_waves = input_data.physics.do_linear_waves;
+    bool do_q_equation = input_data.physics.do_q_equation;
+    bool do_r_equation = input_data.physics.do_r_equation;
     bool do_bed_shear_stress = input_data.physics.do_bed_shear_stress;
     bool do_convection = input_data.physics.do_convection;
     bool do_viscosity = input_data.physics.do_viscosity;
@@ -1041,6 +1044,11 @@ int main(int argc, char *argv[])
     {
         time = dt * double(nst);
 
+        if (nst == total_time_steps - 1)
+        {
+            int a = 1; // std::cout << "Final time step: " << nst << std::endl;
+        }
+
         // Constant boundary condition over whole boundary
         double h_north = 0.5 * (hn[p_indx(1, ny-1, ny)] + hn[p_indx(nx-1, ny-1, ny)]);
         double h_east  = 0.5 * (hn[p_indx(nx-1, 1, ny)] + hn[p_indx(nx-1, ny-1, ny)]);
@@ -1174,7 +1182,8 @@ int main(int argc, char *argv[])
                 size_t r_eq = outer[row + 2];
 
                 status =  interior(values, row, c_eq, q_eq, r_eq, rhs, 
-                                    dtinv, theta, g, do_convection, nx, ny,
+                                    dtinv, theta, g, do_convection, 
+                                    nx, ny, 
                                     x, y,
                                     hn, qn, rn,
                                     hp, qp, rp,
@@ -1505,7 +1514,8 @@ int main(int argc, char *argv[])
         {
             if (nst % nst_to_screen == 0)
             {
-                std::cout << std::fixed << std::setprecision(2) << tstart + time << ";   " << tstart + tstop << std::endl;
+                std::cout << std::fixed << std::setprecision(2) << tstart + time << " - " << tstart + tstop << 
+                    "    (" << formatTime(tstart + time) << " - " << formatTime(tstart + tstop) << ")" << std::endl;
             }
             if (logging == "iterations" || logging == "matrix")
             {
@@ -1795,4 +1805,36 @@ bool GetArguments(
     }
 
     return true;
+}
+#include <iostream>
+#include <iomanip>
+#include <sstream>
+#include <cmath>
+
+std::string formatTime(double seconds)
+{
+    const long long milliseconds = std::llround(std::abs(seconds) * 1000.0);
+
+    const long long ms_per_day = 86400000;
+
+    const long long days = milliseconds / ms_per_day;
+    const long long remainder = milliseconds % ms_per_day;
+
+    const long long hours = remainder / 3600000;
+    const long long minutes = (remainder / 60000) % 60;
+    const long long secs = (remainder / 1000) % 60;
+    const long long millis = remainder % 1000;
+
+    std::ostringstream oss;
+
+    if (seconds < 0.0)
+        oss << "-";
+
+    oss << days << "d"
+        << std::setfill('0') << std::setw(2) << hours << ":"
+        << std::setw(2) << minutes << ":"
+        << std::setw(2) << secs << "."
+        << std::setw(3) << millis;
+
+    return oss.str();
 }

@@ -2329,7 +2329,7 @@ int boundary_west(double* values, size_t row, size_t c_eq, size_t q_eq, size_t r
             double ht_0 = face_fac * (w_ess[0] * htheta_b + w_ess[1] * htheta_ip1 + w_ess[2] * htheta_ip2);
             htheta_b   = 0.25 * (3.0 * htheta[p_1] + 1.0 * htheta[p_0]);
             htheta_ip1 = 0.25 * (3.0 * htheta[p_4] + 1.0 * htheta[p_3]);
-            htheta_ip2 = 0.25 * (3.0 * htheta[p_7] + 1.0 * htheta[p_7]);            
+            htheta_ip2 = 0.25 * (3.0 * htheta[p_7] + 1.0 * htheta[p_6]);            
             double ht_1 = face_fac * (w_ess[0] * htheta_b + w_ess[1] * htheta_ip1 + w_ess[2] * htheta_ip2);
 
             double qtheta_b   = 0.25 * (3.0 * qtheta[p_1] + 1.0 * qtheta[p_2]);

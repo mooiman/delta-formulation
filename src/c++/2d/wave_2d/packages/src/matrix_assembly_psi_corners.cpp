@@ -38,7 +38,7 @@
 //    |               |               |           |               |               |
 //   sw - - - - - - - s - - - - - - - se          0 - - - - - - - 3 - - - - - - - 6
 
-#include "matrix_assembly_utilde_corners.h"
+#include "matrix_assembly_psi_corners.h"
 
 //
 //corner nodes
