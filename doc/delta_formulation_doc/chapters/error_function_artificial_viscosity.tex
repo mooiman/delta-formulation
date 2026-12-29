@@ -63,7 +63,7 @@ Looking to square root of the potential energy
 \begin{align}
     {\mathit Err}\left(\sqrt{g\hhat}\right) & = \sqrt{g\hhat} - \sqrt{g\hbar} \approx
     \\
-    & \approx \sqrt{g\left(\hhat + \frac{1}{8}\Dx^2\pdiff[2]{\hhat}{x}\right)} - \sqrt{g\hbar} \approx
+    & \approx \sqrt{g\left(\hbar + \frac{1}{8}\Dx^2\pdiff[2]{\hbar}{x}\right)} - \sqrt{g\hbar} \approx
     \\
     & \approx \sqrt{g\hbar\left(1 + \frac{1}{8\hbar}\Dx^2\pdiff[2]{\hbar}{x}\right)} - \sqrt{g\hbar} \approx
     \\
@@ -180,75 +180,79 @@ To reach suitable velocities the square root is taken from the potential and kin
 \paragraph*{Based on potential energy}
 Looking to square root of the potential energy
 \begin{align}
-    {\mathit Err} & \left( \sqrt{g \widehat{h}} \right) = \sqrt{g \widehat{h}}
-    - \sqrt{g \overline{h}}
+    {\mathit Err} & \left( \sqrt{g \hhat} \right) = \sqrt{g \hhat} - \sqrt{g \hbar}
     \\*
     & \approx \sqrt{g
-        \left(\hhat +
+        \left(\hbar +
         \half
-        \left( \frac{\Dx}{2} \right)^2 \pdiff[2]{\hhat}{x}
-        + \frac{\Dx}{2} \frac{\Dy}{2}  \frac{\partial\kern 0.083333em^2 \hhat}{\partial x \partial y}
-        + \half \left( \frac{\Dy}{2} \right)^2 \pdiff[2]{\hhat}{y}
+        \left( \frac{\Dxi}{2} \right)^2 \pdiff[2]{\hbar}{\xi}
+        + \frac{\Dxi}{2} \frac{\Deta}{2}  \frac{\partial\kern 0.083333em^2 \hbar}{\partial \xi \partial \eta}
+        + \half \left( \frac{\Deta}{2} \right)^2 \pdiff[2]{\hbar}{\eta}
         \right)
     }
+    - \sqrt{g\hbar}=
+    \\
+    & = \sqrt{g\hbar\left(1 + \frac{1}{8\hbar}
+        \Dxi^2 \pdiff[2]{\hbar}{\xi}
+        + \frac{1}{4\hbar} \Dxi\Deta  \frac{\partial\kern 0.083333em^2 \hbar}{\partial \xi \partial \eta}
+        + \frac{1}{8\hbar} \Deta^2 \pdiff[2]{\hbar}{\eta}\right)}
     - \sqrt{g\hbar} \approx
     \\
-    & \approx \sqrt{g\hbar\left(1 + \frac{1}{8\hbar}\Dx^2\pdiff[2]{\hbar}{x} +
-        \frac{1}{4\hbar}\Dx\Dy\frac{\partial\kern 0.083333em^2 \hbar}{\partial x \partial y} +
-        \frac{1}{8\hbar}\Dy^2\pdiff[2]{\hbar}{y}\right)}
-    - \sqrt{g\hbar} \approx
-    \\
-    &\approx \sqrt{g\hbar}\left(1 + \frac{1}{16\hbar}\Dx^2\pdiff[2]{\hbar}{x} +
-    \frac{1}{8\hbar}\Dx\Dy\frac{\partial\kern 0.083333em^2 \hbar}{\partial x \partial y} +
-    \frac{1}{16\hbar}\Dy^2\pdiff[2]{\hbar}{y}\right)
+    &\approx \sqrt{g\hbar}\left(1 +
+    \frac{1}{16\hbar} \Dxi^2 \pdiff[2]{\hbar}{\xi}
+    + \frac{1}{8\hbar} \Dxi\Deta  \frac{\partial\kern 0.083333em^2 \hbar}{\partial \xi \partial \eta}
+    + \frac{1}{16\hbar} \Deta^2 \pdiff[2]{\hbar}{\eta}\right)
     - \sqrt{g\hbar} =
     \\
-    & = \sqrt{\frac{g}{\hbar}}\left( \frac{1}{16}\Dx^2\pdiff[2]{\hbar}{x} +
-    \frac{1}{8}\Dx\Dy\frac{\partial\kern 0.083333em^2 \hbar}{\partial x \partial y} +
-    \frac{1}{16}\Dy^2\pdiff[2]{\hbar}{y} \right)
+    & = \sqrt{\frac{g}{\hbar}}\left( \frac{1}{16} \Dxi^2 \pdiff[2]{\hbar}{\xi}
+    + \frac{1}{8} \Dxi\Deta  \frac{\partial\kern 0.083333em^2 \hbar}{\partial \xi \partial \eta}
+    + \frac{1}{16} \Deta^2 \pdiff[2]{\hbar}{\eta} \right)
 \end{align}
-The second derivatives written in curvilinear coordinates read:
-\begin{align}
-    F_1(\cdot) & = \Dx^2\pdiff[2]{\cdot}{x} =
-    \\*
-    & =
-    \Dxi^2 x_\xi^2\Bigg(\xi_x^2 \pdiff[2]{\cdot}{\xi}
-    + 2 \xi_x \eta_x \frac{\partial\kern 0.083333em^2 \cdot}{\partial \xi \partial \eta}\,
-    + \eta_x^2 \pdiff[2]{\cdot}{\eta}
-    + \xi_{xx} \pdiff{\cdot}{\xi}
-    + \eta_{xx} \pdiff{\cdot}{\eta}
-    \Bigg)
-    \label{eq:d2hdx2}
-\end{align}
-\begin{align}
-    F_2(\cdot) & = \Dx\Dy\frac{\partial\kern 0.083333em^2 \cdot}{\partial x \partial y} =
-    \\*
-    & =
-    \Dxi\Deta\, x_\xi y_\eta \Bigg(\xi_x \xi_y \pdiff[2]{\cdot}{\xi}
-    + (\xi_x \eta_y + \eta_x \xi_y) \frac{\partial\kern 0.083333em^2 \cdot}{\partial \xi \partial \eta}
-    + \eta_x \eta_y \pdiff[2]{\cdot}{\eta}
-    + \xi_{xy} \pdiff{\cdot}{\xi}
-    + \eta_{xy} \pdiff{\cdot}{\eta}
-    \Bigg)
-    \label{eq:d2hdxdy}
-\end{align}
-\begin{align}
-    F_3(\cdot) & = \Dy^2\pdiff[2]{\cdot}{y} =
-    \\*
-    & =
-    \Deta^2 y_\eta^2 \Bigg(\xi_y^2   \pdiff[2]{\cdot}{\xi}
-    + 2 \xi_y \eta_y \frac{\partial\kern 0.083333em^2 \cdot}{\partial \xi \partial \eta}
-    + \eta_y^2 \pdiff[2]{\cdot}{\eta}
-    + \xi_{yy} \pdiff{\cdot}{\xi}
-    + \eta_{yy} \pdiff{\cdot}{\eta}
-    \Bigg)
-    \label{eq:d2hdy2}
-\end{align}
-
-Because $\lpdiff[2]{z_b}{x}$ is negligible, due to the regularization of the bedlevel, and written in curvilinear coordinates we get:
+%The second derivatives written in curvilinear coordinates read:
+%\begin{align}
+%    F_1(\cdot) & = \Dx^2\pdiff[2]{\cdot}{x} =
+%    \\*
+%    & =
+%    \Dxi^2 x_\xi^2\Bigg(\xi_x^2 \pdiff[2]{\cdot}{\xi}
+%    + 2 \xi_x \eta_x \frac{\partial\kern 0.083333em^2 \cdot}{\partial \xi \partial \eta}\,
+%    + \eta_x^2 \pdiff[2]{\cdot}{\eta}
+%    + \xi_{xx} \pdiff{\cdot}{\xi}
+%    + \eta_{xx} \pdiff{\cdot}{\eta}
+%    \Bigg)
+%    \label{eq:d2hdx2}
+%\end{align}
+%\begin{align}
+%    F_2(\cdot) & = \Dx\Dy\frac{\partial\kern 0.083333em^2 \cdot}{\partial x \partial y} =
+%    \\*
+%    & =
+%    \Dxi\Deta\, x_\xi y_\eta \Bigg(\xi_x \xi_y \pdiff[2]{\cdot}{\xi}
+%    + (\xi_x \eta_y + \eta_x \xi_y) \frac{\partial\kern 0.083333em^2 \cdot}{\partial \xi \partial \eta}
+%    + \eta_x \eta_y \pdiff[2]{\cdot}{\eta}
+%    + \xi_{xy} \pdiff{\cdot}{\xi}
+%    + \eta_{xy} \pdiff{\cdot}{\eta}
+%    \Bigg)
+%    \label{eq:d2hdxdy}
+%\end{align}
+%\begin{align}
+%    F_3(\cdot) & = \Dy^2\pdiff[2]{\cdot}{y} =
+%    \\*
+%    & =
+%    \Deta^2 y_\eta^2 \Bigg(\xi_y^2   \pdiff[2]{\cdot}{\xi}
+%    + 2 \xi_y \eta_y \frac{\partial\kern 0.083333em^2 \cdot}{\partial \xi \partial \eta}
+%    + \eta_y^2 \pdiff[2]{\cdot}{\eta}
+%    + \xi_{yy} \pdiff{\cdot}{\xi}
+%    + \eta_{yy} \pdiff{\cdot}{\eta}
+%    \Bigg)
+%    \label{eq:d2hdy2}
+%\end{align}
+%
+Because $\lpdiff[2]{z_b}{x}$ is negligible, due to the regularization of the bedlevel we get:
 %
 \begin{align}
-    {\mathit Err}&\left(\sqrt{g\hhat}\right)  = \sqrt{\frac{g}{\hbar}} \left(  \frac{1}{16} F_1(\hbar) +  \frac{1}{8} F_2(\hbar) + \frac{1}{16} F_3(\hbar) \right)
+    {\mathit Err}&\left(\sqrt{g\hhat}\right)  =
+    \sqrt{\frac{g}{\hbar}}\left( \frac{1}{16} \Dxi^2 \pdiff[2]{\zeta}{\xi}
+    + \frac{1}{8} \Dxi\Deta  \frac{\partial\kern 0.083333em^2 \zeta}{\partial \xi \partial \eta}
+    + \frac{1}{16} \Deta^2 \pdiff[2]{\zeta}{\eta} \right)
 \end{align}
 
 %--------------------------------------------------------------------------------
@@ -271,68 +275,73 @@ First looking to the dependencies on $\qhat/\hhat$, for $\rhat/\hhat$ it is simi
     \\*
     & \approx
     \half\sqrt{2} \left(
-    \frac{\qhat + \half\left(\frac{\Dx}{2}\right)^2\pdiff[2]{\qhat}{x}
-        +  \frac{\Dx}{2} \frac{\Dy}{2} \frac{\partial\kern 0.083333em ^2 \qhat}{\partial x \partial y}
-        + \half\left(\frac{\Dy}{2}\right)^2\pdiff[2]{\qhat}{y}}
-    {\hhat + \half\left(\frac{\Dx}{2}\right)^2\pdiff[2]{\hhat}{x}
-        +  \frac{\Dx}{2} \frac{\Dy}{2}
-        \frac{\partial\kern 0.083333em ^2 \hhat}{\partial x \partial y}
-        + \half\left(\frac{\Dy}{2}\right)^2\pdiff[2]{\hhat}{y}}
-    - \frac{\qbar}{\hbar} \right) \approx
+    \frac{\qbar + \half\left(\frac{\Dxi}{2}\right)^2\pdiff[2]{\qbar}{\xi}
+        +  \frac{\Dxi}{2} \frac{\Deta}{2} \frac{\partial\kern 0.083333em ^2 \qbar}{\partial \xi \partial \eta}
+        + \half\left(\frac{\Deta}{2}\right)^2\pdiff[2]{\qbar}{\eta}}
+    {\hbar + \half\left(\frac{\Dxi}{2}\right)^2\pdiff[2]{\hbar}{\xi}
+        +  \frac{\Dxi}{2} \frac{\Deta}{2}
+        \frac{\partial\kern 0.083333em ^2 \hbar}{\partial \xi \partial \eta}
+        + \half\left(\frac{\Deta}{2}\right)^2\pdiff[2]{\hbar}{\eta}}
+    - \frac{\qbar}{\hbar} \right) =
     \\*
     &
-    \approx
+    =
     \half\sqrt{2} \left(
     \frac{\qbar}{\hbar}
-    \frac{1 + \frac{1}{8\qbar}\Dx^2\pdiff[2]{\qbar}{x}
-        +  \frac{1}{4\qbar} \Dx\Dy
-        \frac{\partial\kern 0.083333em ^2 \qbar}{\partial x \partial y}
-        + \frac{1}{8\qbar}\Dy^2\pdiff[2]{\qbar}{y}}
-    {1 + \frac{1}{8\hbar}\Dx^2\pdiff[2]{\hbar}{x}
-        +  \frac{1}{4\hbar}\Dx\Dy
-        \frac{\partial\kern 0.083333em ^2 \hbar}{\partial x \partial y}
-        + \frac{1}{8\hbar}\Dy^2\pdiff[2]{\hbar}{y}}
+    \frac{1 + \frac{1}{8\qbar}\Dxi^2\pdiff[2]{\qbar}{\xi}
+        +  \frac{1}{4\qbar} \Dxi\Deta
+        \frac{\partial\kern 0.083333em ^2 \qbar}{\partial \xi \partial \eta}
+        + \frac{1}{8\qbar}\Deta^2\pdiff[2]{\qbar}{\eta}}
+    {1 + \frac{1}{8\hbar}\Dxi^2\pdiff[2]{\hbar}{\xi}
+        +  \frac{1}{4\hbar}\Dxi\Deta
+        \frac{\partial\kern 0.083333em ^2 \hbar}{\partial \xi \partial \eta}
+        + \frac{1}{8\hbar}\Deta^2\pdiff[2]{\hbar}{\eta}}
     - \frac{\qbar}{\hbar} \right) \approx
     \\*
     &
     \approx \half\sqrt{2} \Bigg[ \frac{\qbar}{\hbar}
-    \left(1 + \frac{1}{8\qbar}\Dx^2\pdiff[2]{\qbar}{x}
-    +  \frac{1}{4\qbar} \Dx\Dy
-    \frac{\partial\kern 0.083333em ^2 \qbar}{\partial x \partial y}
-    + \frac{1}{8\qbar}\Dy^2\pdiff[2]{\qbar}{y}\right) \times
+    \left(1 + \frac{1}{8\qbar}\Dxi^2\pdiff[2]{\qbar}{\xi}
+    +  \frac{1}{4\qbar} \Dxi\Deta
+    \frac{\partial\kern 0.083333em ^2 \qbar}{\partial \xi \partial \eta}
+    + \frac{1}{8\qbar}\Deta^2\pdiff[2]{\qbar}{\eta}\right) \times
     \\*
     & \qquad \times
-    \left(1 - \frac{1}{8\hbar}\Dx^2\pdiff[2]{\hbar}{x}
-    -  \frac{1}{4\hbar}\Dx\Dy
-    \frac{\partial\kern 0.083333em ^2 \hbar}{\partial x \partial y}
-    - \frac{1}{8\hbar}\Dy^2\pdiff[2]{\hbar}{y} \right)
-    - \frac{\qbar}{\hbar} \Bigg]+
+    \left(1 - \frac{1}{8\hbar}\Dxi^2\pdiff[2]{\hbar}{\xi}
+    -  \frac{1}{4\hbar}\Dxi\Deta
+    \frac{\partial\kern 0.083333em ^2 \hbar}{\partial \xi \partial \eta}
+    - \frac{1}{8\hbar}\Deta^2\pdiff[2]{\hbar}{\eta} \right)
+    - \frac{\qbar}{\hbar} \Bigg] \approx
     \\*
     &\approx \half\sqrt{2} \Bigg[
-    \left(\frac{1}{8\qbar}\Dx^2\pdiff[2]{\qbar}{x}
-    +  \frac{1}{4\qbar} \Dx\Dy
-    \frac{\partial\kern 0.083333em ^2 \qbar}{\partial x \partial y}
-    + \frac{1}{8\qbar}\Dy^2\pdiff[2]{\qbar}{y}\right) \times
+    \left(\frac{1}{8\hbar}\Dxi^2\pdiff[2]{\qbar}{\xi}
+    +  \frac{1}{4\hbar} \Dxi\Deta
+    \frac{\partial\kern 0.083333em ^2 \qbar}{\partial \xi \partial \eta}
+    + \frac{1}{8\hbar}\Deta^2\pdiff[2]{\qbar}{\eta}\right) \times
     \\*
     & \qquad \times
-    \left( \frac{1}{8\hbar}\Dx^2\pdiff[2]{\hbar}{x}
-    -  \frac{1}{4\hbar}\Dx\Dy
-    \frac{\partial\kern 0.083333em ^2 \hbar}{\partial x \partial y}
-    - \frac{1}{8\hbar}\Dy^2\pdiff[2]{\hbar}{y} \right) \Bigg]+
+    \left( \frac{\qbar}{8\hbar^2}\Dxi^2\pdiff[2]{\hbar}{\xi}
+    -  \frac{\qbar}{4\hbar^2}\Dxi\Deta
+    \frac{\partial\kern 0.083333em ^2 \hbar}{\partial \xi \partial \eta}
+    - \frac{\qbar}{8\hbar^2}\Deta^2\pdiff[2]{\hbar}{\eta} \right) \Bigg]
 \end{align}
-Because $\lpdiff[2]{z_b}{x}$ is negligible, due to the regularization of the bedlevel, and using \autoref{eq:d2hdx2}, \eqref{eq:d2hdxdy} and \eqref{eq:d2hdy2} which are  written in curvilinear coordinates, we get:
+Because $\lpdiff[2]{z_b}{x}$ is negligible, due to the regularization of the bedlevel, we get:
 %
 \begin{align}
     {\mathit Err}&\left( \sqrt{\half \frac{\widehat{q}^2}{\widehat{h}^2}} \right) =
     \half \sqrt{2} \left( \frac{\widehat{q}}{\widehat{h}}
     - \frac{\overline{q}}{\overline{h}} \right) \approx
     \\*
-    &\approx \half\sqrt{2}\Bigg(
-    \frac{1}{8\qbar} F_1(\qbar) + \frac{1}{4\qbar} F_2(\qbar) + \frac{1}{8\qbar} F_3(\qbar)
-    \Bigg)
-    \Bigg(
-    \frac{1}{8\hbar} F_1(\hbar) - \frac{1}{4\hbar} F_2(\hbar) - \frac{1}{8\hbar} F_3(\hbar)
-    \Bigg)
+    &\approx \half\sqrt{2} \Bigg[
+    \left(\frac{1}{8\hbar}\Dxi^2\pdiff[2]{\qbar}{\xi}
+    +  \frac{1}{4\hbar} \Dxi\Deta
+    \frac{\partial\kern 0.083333em ^2 \qbar}{\partial \xi \partial \eta}
+    + \frac{1}{8\hbar}\Deta^2\pdiff[2]{\qbar}{\eta}\right) \times
+    \\*
+    & \qquad \times
+    \left( \frac{\qbar}{8\hbar^2}\Dxi^2\pdiff[2]{\zeta}{\xi}
+    -  \frac{\qbar}{4\hbar^2}\Dxi\Deta
+    \frac{\partial\kern 0.083333em ^2 \zeta}{\partial \xi \partial \eta}
+    - \frac{\qbar}{8\hbar^2}\Deta^2\pdiff[2]{\zeta}{\eta} \right) \Bigg]
 \end{align}
 Similar for
 \begin{align}
@@ -340,68 +349,59 @@ Similar for
     \half \sqrt{2} \left( \frac{\widehat{r}}{\widehat{h}}
     - \frac{\overline{r}}{\overline{h}} \right) \approx
     \\*
-    &\approx \half\sqrt{2}\Bigg(
-    \frac{1}{8\rbar} F_1(\rbar) + \frac{1}{4\rbar} F_2(\rbar) + \frac{1}{8\rbar} F_3(\rbar)
-    \Bigg)
-    \Bigg(
-    \frac{1}{8\hbar} F_1(\hbar) - \frac{1}{4\hbar} F_2(\hbar) - \frac{1}{8\hbar} F_3(\hbar)
-    \Bigg)
+    &\approx \half\sqrt{2} \Bigg[
+    \left(\frac{1}{8\hbar}\Dxi^2\pdiff[2]{\rbar}{\xi}
+    +  \frac{1}{4\hbar} \Dxi\Deta
+    \frac{\partial\kern 0.083333em ^2 \rbar}{\partial \xi \partial \eta}
+    + \frac{1}{8\hbar}\Deta^2\pdiff[2]{\rbar}{\eta}\right) \times
+    \\*
+    & \qquad \times
+    \left( \frac{\rbar}{8\hbar^2}\Dxi^2\pdiff[2]{\zeta}{\xi}
+    -  \frac{\rbar}{4\hbar^2}\Dxi\Deta
+    \frac{\partial\kern 0.083333em ^2 \zeta}{\partial \xi \partial \eta}
+    - \frac{\rbar}{8\hbar^2}\Deta^2\pdiff[2]{\zeta}{\eta} \right) \Bigg]
 \end{align}
-The error function $\mathit{Err}_{\psi}$ for artificial viscosity as used in \autoref{eq:reg_artificial_viscosity}    for the two dimensional shallow water equations read:
+The error function $\mathit{Err}_{\psi}$ for artificial viscosity as used in \autoref{eq:reg_artificial_viscosity} for the two dimensional shallow water equations read:
 \begin{align}
 \mathit{Err}_{\psi}& =
 %
 % based on potential energy
 %
-\sqrt{\frac{g}{\hbar}} \left(  \frac{1}{16} F_1(\hbar) +  \frac{1}{8} F_2(\hbar) + \frac{1}{16} F_3(\hbar) \right)
+\sqrt{\frac{g}{\hbar}}\left( \frac{1}{16} F_1(\zeta)
++ \frac{1}{8} F_2(\zeta)
++ \frac{1}{16} F_3(\zeta) \right)
 \\*
 %
 % based ont kinetic energyy q-equation
 %
 & + \half\sqrt{2}\Bigg(
-\frac{1}{8\qbar} F_1(\qbar) + \frac{1}{4\qbar} F_2(\qbar) + \frac{1}{8\qbar} F_3(\qbar)
+\frac{1}{8\hbar} F_1(\qbar) + \frac{1}{4\hbar} F_2(\qbar) + \frac{1}{8\hbar} F_3(\qbar)
 \Bigg)
 \Bigg(
-\frac{1}{8\hbar} F_1(\hbar) - \frac{1}{4\hbar} F_2(\hbar) - \frac{1}{8\hbar} F_3(\hbar)
+\frac{\qbar}{8\hbar^2} F_1(\zeta) - \frac{\qbar}{4\hbar^2} F_2(\zeta) - \frac{\qbar}{8\hbar^2} F_3(\zeta)
 \Bigg)
 \\*
 %
 % based ont kinetic energyy r-equation
 %
 & + \half\sqrt{2}\Bigg(
-\frac{1}{8\rbar} F_1(\rbar) + \frac{1}{4\rbar} F_2(\rbar) + \frac{1}{8\rbar} F_3(\rbar)
+\frac{1}{8\hbar} F_1(\rbar) + \frac{1}{4\hbar} F_2(\rbar) + \frac{1}{8\hbar} F_3(\rbar)
 \Bigg)
 \Bigg(
-\frac{1}{8\hbar} F_1(\hbar) - \frac{1}{4\hbar} F_2(\hbar) - \frac{1}{8\hbar} F_3(\hbar)
+\frac{\rbar}{8\hbar^2} F_1(\zeta) - \frac{\rbar}{4\hbar^2} F_2(\zeta) - \frac{\rbar}{8\hbar^2} F_3(\zeta)
 \Bigg)
 \end{align}
 with functions $F_1$, $F_2$ and $F_3$ defined as:
 \begin{align}
-    F_1(\cdot) & =
-    \Dxi^2 x_\xi^2\Bigg(\xi_x^2 \pdiff[2]{\cdot}{\xi}
-    + 2 \xi_x \eta_x \frac{\partial\kern 0.083333em^2 \cdot}{\partial \xi \partial \eta}\,
-    + \eta_x^2 \pdiff[2]{\cdot}{\eta}
-    + \xi_{xx} \pdiff{\cdot}{\xi}
-    + \eta_{xx} \pdiff{\cdot}{\eta}
-    \Bigg)
-\end{align}
-\begin{align}
-    F_2(\cdot) & =
-    \Dxi\Deta\, x_\xi y_\eta \Bigg(\xi_x \xi_y \pdiff[2]{\cdot}{\xi}
-    + (\xi_x \eta_y + \eta_x \xi_y) \frac{\partial\kern 0.083333em^2 \cdot}{\partial \xi \partial \eta}
-    + \eta_x \eta_y \pdiff[2]{\cdot}{\eta}
-    + \xi_{xy} \pdiff{\cdot}{\xi}
-    + \eta_{xy} \pdiff{\cdot}{\eta}
-    \Bigg)
-\end{align}
-\begin{align}
-    F_3(\cdot) & =
-    \Deta^2 y_\eta^2 \Bigg(\xi_y^2   \pdiff[2]{\cdot}{\xi}
-    + 2 \xi_y \eta_y \frac{\partial\kern 0.083333em^2 \cdot}{\partial \xi \partial \eta}
-    + \eta_y^2 \pdiff[2]{\cdot}{\eta}
-    + \xi_{yy} \pdiff{\cdot}{\xi}
-    + \eta_{yy} \pdiff{\cdot}{\eta}
-    \Bigg)
+    F_1(\cdot)  =
+    \Dxi^2 \pdiff[2]{\cdot}{\xi},
+\qquad
+    F_2(\cdot)  =
+    \Dxi\Deta
+    \frac{\partial\kern 0.083333em ^2 \cdot}{\partial \xi \partial \eta},
+\qquad
+    F_3(\cdot)  =
+    \Deta^2\pdiff[2]{\cdot}{\xi}
 \end{align}
 %--------------------------------------------------------------------------------
 \subsection{Obtaining the 2D-energy equation}\label{sec:obtaining_2denergy_equation}
