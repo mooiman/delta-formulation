@@ -209,7 +209,6 @@ int BED_LEVEL::initialize_bed_level(BED_LEVEL_ENUM& bed_type, std::vector<double
         model_title = "Summer-winter bed (as used in 2D)";
         int nx = (int)x.size();
         double Lx = x[nx - 2] - x[1];
-        double dx = Lx / (nx - 3);
         for (int i = 0; i < x.size(); ++i)
         {
             if (x[i] < 0.25 * Lx)

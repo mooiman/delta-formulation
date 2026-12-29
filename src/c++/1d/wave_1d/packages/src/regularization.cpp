@@ -143,7 +143,6 @@ void REGULARIZATION::artificial_viscosity(std::vector<double>& psi, std::vector<
     std::vector<double> h_xixi(nx, 0.);  // second derivative of total depth in computational space
     std::vector<double> q_xixi(nx, 0.);  // second derivative of flow flux in computational space
     std::vector<double> s_xixi(nx, 0.);  // second derivative of water level: s = h + zb in computational space
-    std::vector<double> Err_psi(nx, 0.);  //
 
     Eigen::SparseMatrix<double> A(nx, nx);
     Eigen::VectorXd solution(nx);               // solution vector 
